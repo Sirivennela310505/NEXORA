@@ -1,143 +1,212 @@
 <div align="center">
 
-# 🌌 NEXORA
-### **AI-Powered Adaptive Personal Learning Navigator & Prerequisite Graph Engine**
+# NEXORA
 
-[![React](https://img.shields.io/badge/React-18-blue.svg?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6.svg?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.0-646CFF.svg?style=for-the-badge&logo=vite)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC.svg?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+**Class-Adaptive Student Management & Career Navigation Platform**
 
-<p align="center">
-  <strong>Dynamic Prerequisite Graphs • 10–15 Question Skill-Gap Diagnostics • Tailored Curricula • 100% Free Curated Resources</strong>
-</p>
+[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=000)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=fff)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.2-646CFF?style=flat-square&logo=vite&logoColor=fff)](https://vite.dev/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=fff)](https://tailwindcss.com/)
+[![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=flat-square&logo=three.js&logoColor=fff)](https://threejs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=fff)](https://fastapi.tiangolo.com/)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?style=flat-square)](https://www.sqlalchemy.org/)
 
-[Explore Features](#-key-features) • [System Architecture](#-system-architecture) • [Getting Started](#-getting-started) • [Target Audiences](#-tailored-learning-tracks)
+*One full-stack portal tailored to your exact class — **Class 10 (31 Indian Boards)**, **Class 12 / Inter (JEE & NEET)**, and **B.Tech (7 Engineering Domains)**.*
 
----
+[Features](#features) · [Tech Stack](#tech-stack) · [Project Structure](#project-structure) · [Getting Started](#getting-started) · [API Overview](#api-overview) · [Security](#security)
 
 </div>
 
-## 📌 Executive Summary
+---
 
-Most online educational platforms offer **one-size-fits-all, static roadmaps**. When a student struggles with a advanced milestone, traditional systems fail to diagnose *why* they are stuck—often because of an unaddressed **prerequisite knowledge gap** in earlier concepts.
+## Overview
 
-**NEXORA** is an intelligent, personalized learning navigator that models academic and technical mastery as a **Directed Acyclic Graph (DAG)** of interconnected prerequisite nodes. By combining **stage-aware goal onboarding**, **rigorous 10–15 question diagnostic benchmarking**, and **automated real-time remediation**, NEXORA guarantees that every learner progresses at their optimal pace with zero hidden foundation gaps.
+**NEXORA** is a full-stack, class-adaptive student management platform built with **React + TypeScript + Three.js** on the frontend and **FastAPI + SQLAlchemy + SQLite** on the backend. During registration, students choose their class, board/stream, or engineering domain, and NEXORA opens a focused workspace with interactive SVG flowcharts, curated free resources, exam and placement roadmaps, daily tasks, an ATS resume PDF checker, and a context-aware AI mentor.
+
+The Sign In / Register front page features a real-time **Three.js 3D student preparation scene** (with `Auto 3D`, `10th`, `JEE / NEET`, and `B.Tech` modes), a full **Light / Dark theme toggle** carried through every dashboard and flowchart, and a scrollable **About NEXORA** guide.
 
 ---
 
-## 🌟 Key Features
+## Features
 
-### 1. 🎯 Dynamic Stage-Aware Goal Setup
-NEXORA customizes the entire interface, roadmap, and diagnostics based on the learner's exact educational background:
-- 🏫 **Class 10th Secondary School**: 95%+ CBSE/State Board mastery, NCERT drills, and early STEM Olympiad foundations.
-- 📐 **Class 12 / Junior College**: JEE Main & Advanced (Top 1,000 rank focus), NEET Medical Entrance, and Board PCM/PCB derivations.
-- 💻 **B.Tech / Undergraduate**: Software Engineering (SDE) placements, NeetCode 150 Core DSA, System Design, and top tech internships.
-- 🚀 **Working Professional / Project Builder**: Full-Stack microservices, production deployment, and career switching.
+### Class 10 — All-India State & National Boards
+- Coverage for **31 Indian National & State boards** (including CBSE, ICSE, NIOS, and state boards such as SCERT Telangana, AP, Maharashtra, Tamil Nadu, Karnataka, Kerala, UP, Bihar, and more).
+- Board-specific subjects, official textbook portals, and multilingual study resources.
+- Interactive **Class 10 Journey Flowchart**, scholarships directory, and a **What Next?** guide covering post-10th stream choices and the impact of staying consistent.
 
-### 2. 🗺️ Single Clean Interactive Flowchart Roadmap
-- **High-Contrast Pure Obsidian UI (`#000000`)**: Zero distractions, crisp typography, and neon status indicators.
-- **Node-by-Node Prerequisite Flow**: Visually illustrates prerequisite dependencies (e.g., *Arrays & Hashing ➔ Two Pointers ➔ Binary Search ➔ Trees ➔ Dynamic Programming*).
-- **Interactive Problem Drawer**: Includes curated problem checklists, embedded video masterclasses, and verified multi-language solutions (Python, TypeScript, Java, C++).
+### Class 12 / Inter — JEE & NEET
+- Dedicated tracks for **MPC → JEE Main & Advanced (IIT / NIT)** and **BiPC → NEET UG (AIIMS / MBBS)**.
+- Interactive **IIT/NIT & Medical Journey Flowcharts** clickable by stage.
+- Syllabus & chapter tracker, curated free resources & PYQs, practice/mock test platforms, college target explorer, and a **What Next?** guide to avoid common post-12th mistakes.
 
-### 3. 🔬 Rigorous 10–15 Question Diagnostic Skill-Gap Engine
-- **Authentic Exam-Level Question Banks**: 10 to 12 in-depth conceptual & analytical questions for every individual topic (Calculus, Rotational Dynamics, Quadratic Equations, Hash Tables, SQL Indexing).
-- **Mathematical Skill-Gap Calculation**:
-  $$\text{Deficit \%} = 100\% - \text{Score \%}$$
-- **Real-Time Automated Remediation**: Scores below 65% instantly insert **Targeted Visual Remediation Nodes** into the active roadmap to bridge foundation deficits before advancing.
+### B.Tech — 7 Engineering Domains
+- Domain-specific dashboards for:
+  - **CSE / Software Engineering**
+  - **AI / ML & Data Science**
+  - **Cybersecurity & Cloud**
+  - **ECE (Electronics & Communication)**
+  - **EEE (Electrical Engineering)**
+  - **Mechanical Engineering**
+  - **Civil Engineering**
+- Interactive **4-Year B.Tech Flowchart** (1st → 4th Year, **GATE**, **Study Abroad / MS**, and **Campus / Off-Campus Placements**).
+- Connected **topic-level flowcharts** (DSA, SQL/DBMS, OS & Networks, Web Dev & System Design, AI/ML) linked to free sheets, lectures, and coding platforms.
+- **Internships & Jobs** hub with application guidance and direct hiring portals.
+- **Hackathons** directory featuring recurring annual flagship competitions and discovery platforms (`Unstop`, `Devfolio`, `MLH`, `Devpost`, `HackerEarth`).
+- **ATS Resume Checker** — upload a real PDF resume (parsed in memory on the backend via `pypdf`, max 5 MB) to inspect ATS readiness, missing sections, and sample visual layouts.
 
-### 4. 📚 100% Free Verified Resources & Standard Reference Books
-- **JEE & Intermediate**: Disha Publications 45-Year Solved PYQs, HC Verma *Concepts of Physics*, DC Pandey, Mohit Tyagi (*Competishun*), and Physics Galaxy (*Ashish Arora*).
-- **Class 10th**: Complete NCERT Exemplar walkthroughs, ray diagrams, and CBSE 5-mark question banks.
-- **B.Tech / SDE**: NeetCode DSA roadmaps, MIT OpenCourseWare, CS50, FullStackOpen, and System Design Interview Primers.
-
-### 5. 📓 Interactive Daily Notebook & Habit Streak Tracker
-- **One-Click Daily Completion**: Mark *"I Completed Today's Work!"* to celebrate daily sprints and increment study streaks.
-- **Session Notes & Formula Vault**: Save key learnings, tricky edge cases, formulas, and mood ratings with automatic `localStorage` persistence.
-
-### 6. 💼 Top Tech Internships & Opportunities Center
-- Real-time tracker for Google Summer Internships, Microsoft SWE Intern, Amazon WOW, Atlassian, and Uber.
-- Direct eligibility requirement checklist unlocked automatically upon completing Core DSA phases.
+### Shared Workspace Tools
+- **Light & Dark Theme** toggle across the landing page, 3D scene, dashboards, and interactive SVG flowcharts.
+- **AI Mentor** tailored to the student's active class, board, or engineering domain.
+- **Synced Daily Tasks, Study Notes & Focus Timer** persisted through the FastAPI backend.
+- **Profile & Security Settings** including in-app password change.
 
 ---
 
-## 🏗️ System Architecture
+## Tech Stack
 
-```mermaid
-graph TD
-    A[Learner Onboarding & Stage Selection] --> B[AI Prerequisite Synthesizer]
-    B --> C[Personalized Prerequisite Flowchart DAG]
-    C --> D[Daily Targets & Study Notebook]
-    C --> E[10-15 Question Diagnostic Assessment]
-    E -->|Score >= 80%| F[Unlock Downstream Prerequisite Nodes]
-    E -->|Score < 65%| G[Inject Targeted Remediation Node into Roadmap]
-    G --> H[Curated Free Masterclasses & Drills]
-    H --> E
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 19.2, TypeScript 6.0, Vite 8.2, TailwindCSS 4.3, Lucide React |
+| **3D & Documents** | Three.js (`^0.187.0`), jsPDF, jspdf-autotable |
+| **Backend** | Python 3.13, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
+| **Database** | SQLAlchemy 2.0, SQLite (`nexora.db`) with idempotent startup seeding |
+| **Auth & Security** | bcrypt (12 rounds + SHA-256 pre-hash), PyJWT (`HS256`), rate limiting, account lockout, security headers |
+| **PDF Parsing** | `pypdf` + `python-multipart` (in-memory PDF text extraction, never saved to disk) |
+
+---
+
+## Project Structure
+
+```text
+NEXORA/
+├── backend/
+│   ├── requirements.txt
+│   └── app/
+│       ├── main.py              # FastAPI app, lifespan seeding, CORS & security headers
+│       ├── core/                # Settings (config.py) & auth/rate-limit helpers (security.py)
+│       ├── database/            # SQLAlchemy engine & ORM models
+│       ├── schemas/             # Pydantic v2 request/response schemas
+│       ├── services/            # Business logic & idempotent seed_data.py
+│       └── api/                 # 12 API routers (auth, dashboard, roadmap, resume, tasks, ...)
+├── public/
+│   └── nexora-3d-campus.jpg
+├── src/
+│   ├── api.ts                   # Typed backend API client
+│   ├── config.ts                # Frontend API base configuration
+│   ├── App.tsx                  # Auth gate, theme management & class-adaptive shell
+│   ├── components/
+│   │   ├── auth/                # StudentPortalFrontPage, StudentPrep3DScene, AuthModal
+│   │   ├── dashboard/           # Class10Dashboard, InterDashboard, BTechDashboard, tasks & timer
+│   │   ├── class10/             # State boards, resources & Class 10 flowchart
+│   │   ├── inter/               # JEE/NEET syllabus, resources, practice, colleges & flowchart
+│   │   ├── btech/               # B.Tech flowchart, learning hub, internships, hackathons, ATS checker
+│   │   ├── guidance/            # What Next? consistency & stream guides
+│   │   ├── ai/                  # Context-aware AI Mentor
+│   │   └── profile/             # Profile & Change Password view
+│   ├── data/                    # Structured Class 10, Class 12, B.Tech & platform datasets
+│   ├── engine/                  # Types, profile factory & AI navigator engine
+│   └── utils/                   # Theme persistence & hooks
+├── package.json
+└── vite.config.ts               # Proxies /api -> http://127.0.0.1:8000
 ```
 
 ---
 
-## 🛠️ Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Frontend Framework** | React 18 with TypeScript |
-| **Styling & Design System** | TailwindCSS with custom Pure Black `#000000` Obsidian Theme |
-| **Build & Tooling** | Vite 5.x (Lightning-fast HMR & optimized production bundling) |
-| **Icons & Visuals** | Lucide React |
-| **State & Persistence** | Reactive LocalStorage Engine with cross-session state caching |
-| **Visual Elements** | Canvas 3D Constellation Visualizer & Interactive DAG Flowcharts |
-
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- Node.js (v18.0.0 or higher)
-- npm (v9.0.0 or higher) or yarn / pnpm
+- **Node.js** 18+ and `npm`
+- **Python** 3.11+ (tested on Python 3.13)
 
-### Local Installation & Setup
+### 1. Clone the repository
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/Sirivennela310505/NEXORA.git
-   cd NEXORA
-   ```
+```bash
+git clone https://github.com/Sirivennela310505/NEXORA.git
+cd NEXORA
+```
 
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+### 2. Start the Backend (FastAPI)
 
-3. **Start the Development Server:**
-   ```bash
-   npm run dev
-   ```
-   Open **[http://localhost:5173](http://localhost:5173)** in your browser.
+```bash
+python -m pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
 
-4. **Build for Production:**
-   ```bash
-   npm run build
-   ```
+On first startup, the backend automatically:
+- Creates the SQLite database (`nexora.db`) with foreign keys enabled.
+- Generates a local dev JWT secret at `backend/.jwt_secret` (ignored by Git) if `JWT_SECRET_KEY` is not set.
+- Seeds initial datasets (`skills`, `resources`, `opportunities`, and `quiz questions`) idempotently.
+
+Health check: `http://127.0.0.1:8000/api/health` · Interactive API docs (dev only): `http://127.0.0.1:8000/api/docs`
+
+### 3. Start the Frontend (Vite + React)
+
+Open a second terminal in the project root:
+
+```bash
+npm install
+npm run dev
+```
+
+Open **`http://127.0.0.1:5173`** (or **`http://localhost:5173`**). Vite automatically proxies `/api` requests to the FastAPI backend on port `8000`.
+
+### 4. Production Build & Lint
+
+```bash
+npm run build
+npm run lint
+```
+
+### Environment Variables (Optional)
+
+Create a `.env` file in the project root (already ignored by `.gitignore`) if you want to override defaults:
+
+```env
+# Optional: override auto-generated local dev JWT signing secret (min 32 chars)
+JWT_SECRET_KEY=
+
+# Optional: Gemini API key for live AI Mentor responses
+VITE_GEMINI_API_KEY=
+
+# Optional: database & CORS overrides
+DATABASE_URL=sqlite:///./nexora.db
+FRONTEND_URL=http://localhost:5173
+```
 
 ---
 
-## 👥 Tailored Learning Tracks
+## API Overview
 
-| Stage | Primary Goals | Key Curricula Included |
-| :--- | :--- | :--- |
-| **Class 10** | 95%+ Board Scores, Foundation | NCERT Math & Science, Trigonometry, Light & Electricity, Chemical Equations |
-| **Class 12 / Inter** | JEE Main/Advanced, NEET | Calculus, Rotational Mechanics, Organic Mechanisms, Disha 45-Yr PYQs, HCV |
-| **Undergraduate** | SDE Placements & Internships | NeetCode 150 Core DSA, System Design, SQL B-Trees, Resume Optimizer |
-| **Career Switcher** | Full-Stack Project Building | React, Node.js, PostgreSQL, Docker, Microservices, Cloud Deployment |
+| Prefix | Purpose |
+| :--- | :--- |
+| `/api/auth` | Registration, login, lockout enforcement, token refresh & password change |
+| `/api/onboarding` | Initial academic profile & goal setup |
+| `/api/dashboard` | Class-adaptive dashboard metrics and summaries |
+| `/api/roadmap` | Personalized roadmap stages & topics |
+| `/api/assessments` | Diagnostic quizzes (answers stripped on quiz start) |
+| `/api/opportunities` | Curated internships, scholarships & hackathons |
+| `/api/resume` | `POST /api/resume/extract-pdf` — in-memory ATS PDF text extraction (max 5 MB) |
+| `/api/catalog` | Seeded skills and learning resources catalog |
+| `/api/workspace` | Daily study tasks & notes CRUD |
+| `/api/simulator` | Academic goal & progress simulation |
+| `/api/ai-navigator` | Context-aware AI Mentor endpoint |
+| `/api/profile` | Student profile management |
+| `/api/health` | Service health check |
 
 ---
 
-## 📄 License
+## Security
 
-This project is open-source and licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
+- Passwords hashed with **`bcrypt`** (12 rounds, SHA-256 pre-hashed for safe arbitrary length).
+- Signed **HS256 JWT** access tokens with `exp`, `iat`, `jti`, and `type` claims (12-hour expiry).
+- **Brute-force protection:** rate limiting plus automatic account lockout after 5 failed login attempts (15 minutes).
+- **PDF upload hardening:** `%PDF-` magic-byte check, 5 MB limit, and strictly in-memory parsing.
+- **Security headers middleware:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and `Cache-Control: no-store` on auth routes.
+- **Secret hygiene:** `.env`, `backend/.jwt_secret`, `*.db`, and `__pycache__/` are excluded via `.gitignore`.
+
+---
 
 <div align="center">
-  <sub>Built with ❤️ by <strong>Sirivennela</strong> for empowering learners worldwide.</sub>
+  <sub>Built by <strong>Sirivennela</strong> · NEXORA Student Management Platform</sub>
 </div>
