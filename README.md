@@ -158,24 +158,6 @@ npm run build
 npm run lint
 ```
 
-### Environment Variables (Optional)
-
-Create a `.env` file in the project root (already ignored by `.gitignore`) if you want to override defaults:
-
-```env
-# Optional: override auto-generated local dev JWT signing secret (min 32 chars)
-JWT_SECRET_KEY=
-
-# Optional: Gemini API key for live AI Mentor responses
-VITE_GEMINI_API_KEY=
-
-# Optional: database & CORS overrides
-DATABASE_URL=sqlite:///./nexora.db
-FRONTEND_URL=http://localhost:5173
-```
-
----
-
 ## API Overview
 
 | Prefix | Purpose |
