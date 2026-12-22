@@ -23,6 +23,27 @@ export function getGoalAwareNavigatorConfig(profile: UserProfile): NavigatorInit
   const cat = profile.goalCategory;
   const goalLower = (profile.goalTitle || '').toLowerCase();
 
+  // 0. Class 10 Board Mentor (State / National Board Aware!)
+  if (profile.studentClass === '10th' || profile.educationLevel === 'Class 10' || cat === 'academic') {
+    const boardLabel = profile.boardOrStream || 'Class 10 Board';
+    const isTS = boardLabel.toLowerCase().includes('ts') || boardLabel.toLowerCase().includes('telangana');
+    const isAP = boardLabel.toLowerCase().includes('ap') || boardLabel.toLowerCase().includes('andhra');
+    const textbookName = isTS ? 'SCERT Telangana' : isAP ? 'SCERT Andhra Pradesh' : 'your official State/NCERT';
+    return {
+      greeting: `Hello ${firstName}! I am your **NEXORA Class 10 Board Mentor**.\n\n` +
+        `I am helping you prepare for **${boardLabel}** toward **${profile.examTrack || '95%+ Excellence'}**.\n\n` +
+        `Ask me about ${textbookName} subjects, scoring 10/10 GPA or 95%+, Telugu/Hindi/English YouTube channels, daily study timetables, or choosing **MPC vs BiPC vs MEC** after 10th!`,
+      suggestedActions: [
+        { label: `How to score top marks in ${boardLabel}?`, actionType: 'PROMPT', payload: `How can I score top marks in ${boardLabel} Class 10 exams?` },
+        { label: isTS || isAP ? 'Best Telugu & English YouTube channels' : 'Best YouTube channels for Class 10', actionType: 'PROMPT', payload: `Which free YouTube channels are best for ${boardLabel} Class 10 in Telugu, Hindi or English?` },
+        { label: 'MPC vs BiPC vs MEC after 10th?', actionType: 'PROMPT', payload: 'Should I choose MPC, BiPC, MEC or Diploma after Class 10?' },
+        { label: 'Make a daily study timetable', actionType: 'PROMPT', payload: 'Create a simple daily study timetable for Class 10 board exam preparation.' },
+        { label: 'Tips for Maths & Science exams', actionType: 'PROMPT', payload: 'How should I study Class 10 Mathematics, Physical Science and Biological Science?' },
+      ],
+      inputPlaceholder: `Ask anything about ${boardLabel} subjects, textbooks, exams or streams after 10th...`
+    };
+  }
+
   // 1. JEE Main & Advanced
   if (cat === 'jee' || goalLower.includes('jee') || goalLower.includes('iit')) {
     return {

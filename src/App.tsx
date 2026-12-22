@@ -1,116 +1,116 @@
-import { useState } from 'react';
-import { ArrowLeft, Home, ChevronRight, Menu } from 'lucide-react';
-import { Navbar } from './components/common/Navbar';
-import { Footer } from './components/common/Footer';
-import { LandingPage } from './components/landing/LandingPage';
-import { AuthModal } from './components/auth/AuthModal';
-import { ConversationalAIAssistant } from './components/onboarding/ConversationalAIAssistant';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, Home, ChevronRight, Menu, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { applyTheme, getSavedTheme, type ThemeMode } from './utils/theme';
+import { StudentPortalFrontPage } from './components/auth/StudentPortalFrontPage';
 import { AppSidebar } from './components/layout/AppSidebar';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { RoadmapView } from './components/roadmap/RoadmapView';
-import { AssessmentView } from './components/assessment/AssessmentView';
-import { CareerView } from './components/career/CareerView';
+import { BackendTrackQuiz } from './components/assessment/BackendTrackQuiz';
+import { ClassOpportunitiesView } from './components/career/ClassOpportunitiesView';
 import { WhatIfView } from './components/whatif/WhatIfView';
 import { AINavigatorView } from './components/ai/AINavigatorView';
 import { ProfileView } from './components/profile/ProfileView';
 import { StudentStudyDiary } from './components/diary/StudentStudyDiary';
-import { FreeResourcesCatalogView } from './components/resources/FreeResourcesCatalogView';
+import { BackendResourcesView } from './components/resources/BackendResourcesView';
 import { PerformanceAnalyticsView } from './components/analytics/PerformanceAnalyticsView';
+import { SkillsToLearnView } from './components/btech/SkillsToLearnView';
+import { DailyRoadmapView } from './components/btech/DailyRoadmapView';
+import { BTechLearningView } from './components/btech/BTechLearningView';
+import { BTechResourcesHub } from './components/btech/BTechResourcesHub';
+import { HackathonsView } from './components/btech/HackathonsView';
+import { InternshipsJobsView } from './components/btech/InternshipsJobsView';
+import { ATSResumeTemplateView } from './components/btech/ATSResumeTemplateView';
+import { Class12SyllabusView } from './components/inter/Class12SyllabusView';
+import { Class12ResourcesView } from './components/inter/Class12ResourcesView';
+import { Class12PracticeView } from './components/inter/Class12PracticeView';
+import { Class12CollegesView } from './components/inter/Class12CollegesView';
+import { Class10StateBoardsView } from './components/class10/Class10StateBoardsView';
+import { Class10ResourcesView } from './components/class10/Class10ResourcesView';
+import { WhatNextGuideView } from './components/guidance/WhatNextGuideView';
 
+import { getMe, getToken, logoutUser, setToken, type BackendUser } from './api';
+import { buildUserProfileFromBackend } from './engine/profileFactory';
 import type { UserProfile } from './engine/types';
-import { 
-  getActiveSessionUserId, 
-  setActiveSession, 
-  getUserProfile, 
-  saveUserProfile
-} from './engine/storage';
-import type { StoredUserAccount } from './engine/storage';
+import { getUserProfile, saveUserProfile } from './engine/storage';
 
 export function App() {
-  // Authentication & Session State initialized from storage
-  const [currentAccount, setCurrentAccount] = useState<StoredUserAccount | null>(() => {
-    const activeUserId = getActiveSessionUserId();
-    if (activeUserId) {
-      const profile = getUserProfile(activeUserId);
-      if (profile) {
-        return {
-          id: profile.id,
-          fullName: profile.fullName,
-          email: profile.email,
-          passwordHash: '',
-          createdAt: profile.createdAt
-        };
-      }
-    }
-    return null;
-  });
+  const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
+  const [checkingSession, setCheckingSession] = useState<boolean>(Boolean(getToken()));
 
-  const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(() => {
-    const activeUserId = getActiveSessionUserId();
-    if (activeUserId) {
-      const profile = getUserProfile(activeUserId);
-      if (profile && profile.onboardingCompleted) {
-        return profile;
-      }
-    }
-    return null;
-  });
-
-  // Modals & Navigation with History Stack for Back Button
-  const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
-  const [authInitialMode, setAuthInitialMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [tabHistory, setTabHistory] = useState<string[]>(['dashboard']);
-  const [tabPayload, setTabPayload] = useState<any>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
-
-  // Notification Banner
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [theme, setTheme] = useState<ThemeMode>(() => getSavedTheme());
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  const handleOpenAuth = (mode: 'signin' | 'signup' | 'forgot' = 'signin') => {
-    setAuthInitialMode(mode);
-    setAuthModalOpen(true);
-  };
-
-  const handleAuthSuccess = (account: StoredUserAccount, _isNewSignUp: boolean = false) => {
-    setCurrentAccount(account);
-    setActiveSession(account.id);
-    setAuthModalOpen(false);
-
-    const profile = getUserProfile(account.id);
-    if (profile && profile.onboardingCompleted) {
-      // Existing profile with completed roadmap
-      setCurrentUserProfile(profile);
-      setActiveTab('dashboard');
-      setTabHistory(['dashboard']);
-      triggerToast(`Welcome back, ${account.fullName}!`);
+  const hydrateFromBackendUser = (user: BackendUser) => {
+    const existingLocal = getUserProfile(`usr_${user.id}`);
+    const built = buildUserProfileFromBackend(user);
+    if (existingLocal && existingLocal.studentClass === user.student_class && existingLocal.btechDomain === (user.btech_domain || undefined)) {
+      const merged: UserProfile = {
+        ...existingLocal,
+        fullName: user.full_name,
+        email: user.email,
+        rollNumber: user.roll_number || existingLocal.rollNumber,
+        studentClass: user.student_class,
+        boardOrStream: user.board_or_stream || existingLocal.boardOrStream,
+        examTrack: user.exam_track || existingLocal.examTrack,
+        btechDomain: user.btech_domain || existingLocal.btechDomain,
+        yearOrGrade: user.year_or_grade || existingLocal.yearOrGrade,
+        institution: user.institution || existingLocal.institution,
+      };
+      saveUserProfile(merged);
+      setCurrentUserProfile(merged);
     } else {
-      // New user or incomplete onboarding: run AI requirement gathering assistant!
-      setCurrentUserProfile(null);
-      triggerToast(`Welcome to NEXORA, ${account.fullName}! Let's build your personalized AI roadmap.`);
+      saveUserProfile(built);
+      setCurrentUserProfile(built);
     }
   };
 
-  const handleSignOut = () => {
-    setActiveSession(null);
-    setCurrentAccount(null);
+  // Restore secure JWT session on refresh
+  useEffect(() => {
+    const token = getToken();
+    if (!token) {
+      setCheckingSession(false);
+      return;
+    }
+    getMe()
+      .then((user) => {
+        hydrateFromBackendUser(user);
+      })
+      .catch(() => {
+        setToken(null);
+        setCurrentUserProfile(null);
+      })
+      .finally(() => setCheckingSession(false));
+  }, []);
+
+  const handleLoginSuccess = (user: BackendUser) => {
+    hydrateFromBackendUser(user);
+    setActiveTab('dashboard');
+    setTabHistory(['dashboard']);
+    triggerToast(
+      `Welcome, ${user.full_name}! Opening your ${user.student_class.toUpperCase()} portal${user.roll_number ? ` (${user.roll_number})` : ''}.`
+    );
+  };
+
+  const handleSignOut = async () => {
+    await logoutUser();
     setCurrentUserProfile(null);
     setActiveTab('dashboard');
     setTabHistory(['dashboard']);
     triggerToast('You have been securely signed out.');
-  };
-
-  const handleOnboardingComplete = (newProfile: UserProfile) => {
-    saveUserProfile(newProfile);
-    setCurrentUserProfile(newProfile);
-    setActiveTab('dashboard');
-    setTabHistory(['dashboard']);
-    triggerToast('Your personalized goal path & daily targets are ready!');
   };
 
   const handleUpdateProfile = (updatedProfile: UserProfile) => {
@@ -121,96 +121,82 @@ export function App() {
     }
   };
 
-  const handleNavigateWithPayload = (tabId: string, payload?: any) => {
-    setTabHistory(prev => (prev[prev.length - 1] === tabId ? prev : [...prev, tabId]));
+  const handleNavigateWithPayload = (tabId: string, _payload?: any) => {
+    setTabHistory((prev) => (prev[prev.length - 1] === tabId ? prev : [...prev, tabId]));
     setActiveTab(tabId);
-    setTabPayload(payload);
     setIsMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGoBack = () => {
     if (tabHistory.length > 1) {
-      const newHistory = [...tabHistory];
-      newHistory.pop(); // remove active tab
-      const previousTab = newHistory[newHistory.length - 1];
-      setTabHistory(newHistory);
-      setActiveTab(previousTab);
-      setTabPayload(null);
+      const next = [...tabHistory];
+      next.pop();
+      setTabHistory(next);
+      setActiveTab(next[next.length - 1]);
     } else {
       setActiveTab('dashboard');
-      setTabPayload(null);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const getTabLabel = (id: string) => {
     switch (id) {
-      case 'dashboard': return 'Dashboard & Targets';
-      case 'roadmap': return 'Flowchart Roadmap';
-      case 'resources': return 'Free Books & Resources';
+      case 'dashboard': return 'Dashboard';
+      case 'learning': return 'Learning';
+      case 'skills': return 'Skills to Learn';
+      case 'daily-roadmap': return 'Daily Roadmap';
+      case 'roadmap': return 'Journey Mind Map';
+      case 'resources': return currentUserProfile?.studentClass === 'btech' ? 'Free Resources' : 'Free Resources & Guide';
+      case 'hackathons': return 'Hackathons';
+      case 'internships': return 'Internships';
+      case 'resume': return 'ATS Resume';
+      case 'inter-syllabus': return 'Roadmap & Syllabus';
+      case 'inter-resources': return 'Resources & PYQs';
+      case 'inter-practice': return 'Practice & Mocks';
+      case 'inter-colleges': return currentUserProfile?.goalCategory === 'neet' ? 'How to Get AIIMS' : 'How to Get IIT';
+      case 'c10-boards': return 'All-India Class 10 Boards';
+      case 'c10-next-steps': return 'What Next After 10th?';
+      case 'inter-next-steps': return 'What Next After 12th?';
       case 'diary': return 'Study Diary & Notes';
-      case 'analytics': return 'Skill Gaps & Quizzes';
-      case 'assessments': return 'Diagnostic Assessment';
-      case 'career': return 'Internships & Opportunities';
-      case 'ai-navigator': return 'AI Pathfinder Tutor';
-      case 'profile': return 'Profile Settings';
+      case 'analytics': return 'Quizzes & Progress';
+      case 'assessments': return 'Skill Quizzes';
+      case 'career': return currentUserProfile?.studentClass === 'btech' ? 'Jobs & Internships' : 'Exams & Scholarships';
+      case 'whatif': return 'What-If Simulator';
+      case 'ai-navigator': return 'AI Tutor';
+      case 'profile': return 'Profile & Security';
       default: return id;
     }
   };
 
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-[#03060d] flex items-center justify-center text-slate-300 text-xs font-semibold gap-3">
+        <ShieldCheck className="w-5 h-5 text-cyan-400 animate-pulse" />
+        <span>Verifying secure student session...</span>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-black text-slate-100 selection:bg-brand-500 selection:text-white">
-      
-      {/* Toast notification banner */}
+    <div className="min-h-screen bg-black text-slate-100 selection:bg-cyan-500 selection:text-black">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl bg-zinc-900 border border-cyan-400/40 text-xs text-slate-200 shadow-2xl shadow-cyan-500/20 backdrop-blur-md animate-bounce-short">
+        <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl bg-zinc-900 border border-cyan-400/40 text-xs text-slate-200 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            <strong className="text-white font-semibold">NEXORA System:</strong>
+            <strong className="text-white font-semibold">NEXORA Portal</strong>
           </div>
           <p className="mt-1 text-slate-300">{toastMessage}</p>
         </div>
       )}
 
-      {/* RENDER UNAUTHENTICATED OR AUTHENTICATED */}
       {!currentUserProfile ? (
-        <div className="flex flex-col min-h-screen bg-black">
-          {/* Public / Onboarding Top Navbar */}
-          <Navbar
-            currentUser={currentAccount ? ({ fullName: currentAccount.fullName, email: currentAccount.email } as any) : null}
-            activeTab={activeTab}
-            onSelectTab={handleNavigateWithPayload}
-            onOpenAuth={handleOpenAuth}
-            onSignOut={handleSignOut}
-          />
-
-          <main className="flex-1">
-            {currentAccount ? (
-              // Conversational AI Requirement Gathering & Goal Setup Flow
-              <ConversationalAIAssistant
-                userFullName={currentAccount.fullName}
-                userEmail={currentAccount.email}
-                userId={currentAccount.id}
-                onComplete={handleOnboardingComplete}
-              />
-            ) : (
-              // Public Landing Page
-              <LandingPage
-                onOpenAuth={handleOpenAuth}
-              />
-            )}
-          </main>
-
-          <Footer 
-            onOpenAuth={handleOpenAuth}
-          />
-        </div>
+        <StudentPortalFrontPage
+          onLoginSuccess={handleLoginSuccess}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       ) : (
-        // AUTHENTICATED FULL-SCREEN WORKSPACE WITH PINNED SIDEBAR & GLOBAL BACK BAR
         <div className="flex h-screen w-screen overflow-hidden bg-black text-slate-100">
-          
-          {/* Pinned Left Sidebar / Mobile Overlay Drawer */}
           <AppSidebar
             activeTab={activeTab}
             onSelectTab={handleNavigateWithPayload}
@@ -220,17 +206,14 @@ export function App() {
             onCloseMobile={() => setIsMobileMenuOpen(false)}
           />
 
-          {/* Full-bleed Scrollable Main Content */}
           <main className="flex-1 h-screen overflow-y-auto bg-black flex flex-col">
-            
-            {/* Top Global Back, Mobile Menu & Breadcrumb Bar */}
-            <div className="sticky top-0 z-40 bg-black/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-8 py-3 flex items-center justify-between gap-4">
+            {/* Top Workspace Bar */}
+            <div className="sticky top-0 z-40 h-14 shrink-0 bg-black/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-7 flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                {/* Mobile Menu Button (Hamburger) */}
                 <button
                   onClick={() => setIsMobileMenuOpen(true)}
-                  className="md:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-300 hover:text-white transition-colors"
-                  aria-label="Open sidebar menu"
+                  className="md:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-300"
+                  aria-label="Open menu"
                 >
                   <Menu className="w-4 h-4 text-cyan-400" />
                 </button>
@@ -238,26 +221,21 @@ export function App() {
                 {activeTab !== 'dashboard' ? (
                   <button
                     onClick={handleGoBack}
-                    className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] hover:border-cyan-400 text-xs font-bold text-white flex items-center gap-1.5 transition-all shadow-md group"
-                    title="Go back to previous screen"
+                    className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] hover:border-cyan-400 text-xs font-bold text-white flex items-center gap-1.5 transition-all"
                   >
-                    <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover:-translate-x-0.5 transition-transform" />
+                    <ArrowLeft className="w-4 h-4 text-cyan-400" />
                     <span>Back</span>
                   </button>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-                    <Home className="w-3.5 h-3.5 text-slate-400" />
-                    <span className="hidden sm:inline">Home Dashboard</span>
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+                    <Home className="w-3.5 h-3.5 text-cyan-400" />
+                    <span className="hidden sm:inline">Student Dashboard</span>
                   </div>
                 )}
 
-                {/* Breadcrumb path */}
                 {activeTab !== 'dashboard' && (
-                  <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400 font-medium">
-                    <button 
-                      onClick={() => handleNavigateWithPayload('dashboard')} 
-                      className="hover:text-white transition-colors"
-                    >
+                  <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                    <button onClick={() => handleNavigateWithPayload('dashboard')} className="hover:text-white">
                       Dashboard
                     </button>
                     <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
@@ -266,20 +244,107 @@ export function App() {
                 )}
               </div>
 
-              {/* Student Goal Tag */}
-              <div className="text-right hidden sm:block">
-                <span className="text-[11px] text-slate-400">Target: </span>
-                <span className="text-[11px] font-bold text-slate-200">{currentUserProfile.goalTitle}</span>
+              <div className="flex items-center gap-3 text-[11px]">
+                <button
+                  onClick={toggleTheme}
+                  className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-200 font-bold flex items-center gap-1.5 transition-colors"
+                  title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
+                  aria-label="Toggle light and dark theme"
+                >
+                  {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-sky-600" />}
+                  <span className="hidden sm:inline">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                </button>
+                {currentUserProfile.rollNumber && (
+                  <span className="hidden sm:inline font-mono text-cyan-300 bg-cyan-500/10 px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+                    {currentUserProfile.rollNumber}
+                  </span>
+                )}
+                <span className="hidden lg:inline text-slate-400 truncate max-w-[240px]">
+                  {currentUserProfile.goalTitle}
+                </span>
               </div>
             </div>
 
-            {/* Active Workspace Viewport */}
-            <div className="p-4 sm:p-8 flex-1">
+            <div className="px-4 sm:px-7 py-6 flex-1 min-w-0">
               {activeTab === 'dashboard' && (
                 <DashboardView
                   profile={currentUserProfile}
                   onNavigate={handleNavigateWithPayload}
                   onUpdateProfile={handleUpdateProfile}
+                />
+              )}
+
+              {activeTab === 'learning' && (
+                <BTechLearningView
+                  profile={currentUserProfile}
+                  onNavigate={handleNavigateWithPayload}
+                />
+              )}
+
+              {activeTab === 'skills' && (
+                <SkillsToLearnView
+                  profile={currentUserProfile}
+                  onNavigate={handleNavigateWithPayload}
+                />
+              )}
+
+              {activeTab === 'daily-roadmap' && (
+                <DailyRoadmapView
+                  profile={currentUserProfile}
+                  onNavigate={handleNavigateWithPayload}
+                />
+              )}
+
+              {activeTab === 'hackathons' && (
+                <HackathonsView />
+              )}
+
+              {activeTab === 'internships' && (
+                <InternshipsJobsView
+                  profile={currentUserProfile}
+                  onNavigate={handleNavigateWithPayload}
+                />
+              )}
+
+              {activeTab === 'resume' && (
+                <ATSResumeTemplateView
+                  profile={currentUserProfile}
+                />
+              )}
+
+              {activeTab === 'inter-syllabus' && (
+                <Class12SyllabusView profile={currentUserProfile} />
+              )}
+
+              {activeTab === 'inter-resources' && (
+                <Class12ResourcesView profile={currentUserProfile} />
+              )}
+
+              {activeTab === 'inter-practice' && (
+                <Class12PracticeView profile={currentUserProfile} />
+              )}
+
+              {activeTab === 'inter-colleges' && (
+                <Class12CollegesView profile={currentUserProfile} />
+              )}
+
+              {activeTab === 'c10-boards' && (
+                <Class10StateBoardsView myBoardStr={currentUserProfile.boardOrStream} />
+              )}
+
+              {activeTab === 'c10-next-steps' && (
+                <WhatNextGuideView
+                  profile={currentUserProfile}
+                  stage="10th"
+                  onNavigate={handleNavigateWithPayload}
+                />
+              )}
+
+              {activeTab === 'inter-next-steps' && (
+                <WhatNextGuideView
+                  profile={currentUserProfile}
+                  stage="12th"
+                  onNavigate={handleNavigateWithPayload}
                 />
               )}
 
@@ -292,15 +357,15 @@ export function App() {
               )}
 
               {activeTab === 'resources' && (
-                <FreeResourcesCatalogView
-                  profile={currentUserProfile}
-                />
+                currentUserProfile.studentClass === 'btech'
+                  ? <BTechResourcesHub profile={currentUserProfile} />
+                  : currentUserProfile.studentClass === '10th'
+                  ? <Class10ResourcesView profile={currentUserProfile} />
+                  : <BackendResourcesView profile={currentUserProfile} />
               )}
 
               {activeTab === 'diary' && (
-                <StudentStudyDiary
-                  profile={currentUserProfile}
-                />
+                <StudentStudyDiary profile={currentUserProfile} />
               )}
 
               {activeTab === 'analytics' && (
@@ -311,24 +376,15 @@ export function App() {
               )}
 
               {activeTab === 'assessments' && (
-                <AssessmentView
-                  profile={currentUserProfile}
-                  selectedSkillId={tabPayload?.autoStartSkillId}
-                  onUpdateProfile={handleUpdateProfile}
-                  onNavigateToRoadmap={() => handleNavigateWithPayload('roadmap')}
-                />
+                <BackendTrackQuiz profile={currentUserProfile} />
               )}
 
               {activeTab === 'career' && (
-                <CareerView
-                  profile={currentUserProfile}
-                />
+                <ClassOpportunitiesView profile={currentUserProfile} />
               )}
 
               {activeTab === 'whatif' && (
-                <WhatIfView
-                  profile={currentUserProfile}
-                />
+                <WhatIfView profile={currentUserProfile} />
               )}
 
               {activeTab === 'ai-navigator' && (
@@ -342,27 +398,13 @@ export function App() {
                 <ProfileView
                   profile={currentUserProfile}
                   onUpdateProfile={handleUpdateProfile}
-                  onResetOnboarding={() => {
-                    setCurrentUserProfile(null);
-                    triggerToast('Onboarding reset. Please complete the setup diagnostic.');
-                  }}
+                  onResetOnboarding={handleSignOut}
                 />
               )}
             </div>
-
           </main>
-
         </div>
       )}
-
-      {/* Auth Modal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        initialMode={authInitialMode}
-        onClose={() => setAuthModalOpen(false)}
-        onSuccess={handleAuthSuccess}
-      />
-
     </div>
   );
 }

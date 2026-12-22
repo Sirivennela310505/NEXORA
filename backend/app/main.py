@@ -1,22 +1,72 @@
-from fastapi import FastAPI
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.api import (
+    ai_navigator,
+    assessments,
+    auth,
+    catalog,
+    dashboard,
+    onboarding,
+    opportunities,
+    profile,
+    resume,
+    roadmap,
+    simulator,
+    tasks,
+)
 from app.core.config import get_settings
-from app.api import auth, onboarding, roadmap, dashboard, profile, assessments, opportunities, simulator, ai_navigator
+from app.database.database import Base, SessionLocal, engine
+from app.services.seed_data import seed_database
 
 settings = get_settings()
 
-app = FastAPI(title="NEXORA Backend", version="1.0.0")
 
-# CORS configuration
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_database(db)
+    finally:
+        db.close()
+    yield
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version="2.0.0",
+    lifespan=lifespan,
+    docs_url="/api/docs" if settings.APP_ENV != "production" else None,
+    redoc_url=None,
 )
 
-# Include routers
+# Security Headers Middleware
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-XSS-Protection"] = "1; mode=block"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/auth") else "private, max-age=0"
+    return response
+
+
+# Strict CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.get_cors_origins(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
+# Register API routers
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(onboarding.router, prefix="/api/onboarding", tags=["onboarding"])
 app.include_router(roadmap.router, prefix="/api/roadmap", tags=["roadmap"])
@@ -24,9 +74,18 @@ app.include_router(dashboard.router, prefix="/api/dashboard", tags=["dashboard"]
 app.include_router(profile.router, prefix="/api/profile", tags=["profile"])
 app.include_router(assessments.router, prefix="/api/assessments", tags=["assessments"])
 app.include_router(opportunities.router, prefix="/api/opportunities", tags=["opportunities"])
+app.include_router(resume.router, prefix="/api/resume", tags=["resume"])
+app.include_router(catalog.router, prefix="/api/catalog", tags=["catalog"])
+app.include_router(tasks.router, prefix="/api/workspace", tags=["workspace"])
 app.include_router(simulator.router, prefix="/api/simulator", tags=["simulator"])
 app.include_router(ai_navigator.router, prefix="/api/ai-navigator", tags=["ai-navigator"])
 
+
 @app.get("/")
 async def root():
-    return {"message": "NEXORA Backend is running"}
+    return {"message": "NEXORA Student Management Platform API v2.0 is running"}
+
+
+@app.get("/api/health")
+async def health():
+    return JSONResponse({"status": "ok", "service": "nexora-api", "version": "2.0.0"})

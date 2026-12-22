@@ -4,10 +4,8 @@ pydantic>=2.8.0
 pydantic-settings>=2.3.0
 sqlalchemy>=2.0.27
 python-dotenv>=1.0.1
-passlib[bcrypt]>=1.7.4
+bcrypt>=4.1.0
 pyjwt>=2.8.0
-python-jose[cryptography]>=3.3.0
 email-validator>=2.1.1
-# For optional LLM integration (e.g., Gemini or OpenAI)
-# google-generativeai
-# openai
+pypdf>=5.0.0
+python-multipart>=0.0.9

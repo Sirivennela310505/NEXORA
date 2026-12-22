@@ -51,15 +51,10 @@ export const NexoraLogo: React.FC<NexoraLogoProps> = ({
       </div>
 
       {showText && (
-        <div className="flex flex-col">
-          <div className="flex items-center gap-1.5">
-            <span className={`font-bold tracking-tight text-white ${current.text}`}>
-              NEXORA
-            </span>
-            <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-blue-500/15 text-blue-400 border border-blue-500/30">
-              AI NAVIGATOR
-            </span>
-          </div>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className={`font-extrabold tracking-tight text-white whitespace-nowrap ${current.text}`}>
+            NEXORA
+          </span>
         </div>
       )}
     </div>

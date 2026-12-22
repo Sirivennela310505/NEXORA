@@ -1,66 +1,137 @@
+import json
+from datetime import datetime, timezone
+from typing import Optional
+
 from sqlalchemy.orm import Session
+
 from app.database import models
-from app.schemas import assessment as assessment_schema
-import random
+from app.services.auth_service import resolve_track_key
 
-def _create_static_questions(db: Session, assessment_id: int):
-    # Simple static diagnostic questions – in a real app these would be loaded from seed data
-    sample_questions = [
-        {"content": "What is the time complexity of binary search?", "correct_option": "O(log n)"},
-        {"content": "Which HTML tag is used for the largest heading?", "correct_option": "<h1>"},
-        {"content": "What does CSS stand for?", "correct_option": "Cascading Style Sheets"},
-    ]
-    for q in sample_questions:
-        question = models.AssessmentQuestion(
-            content=q["content"],
-            options="[\"A\", \"B\", \"C\", \"D\"]",
-            correct_option=q["correct_option"],
-        )
-        db.add(question)
-        db.flush()
-        # associate with assessment via AssessmentAttempt placeholder
-        attempt = models.AssessmentAttempt(
-            assessment_id=assessment_id,
-            question_id=question.id,
-            answer=None,
-            is_correct=False,
-        )
-        db.add(attempt)
-    db.commit()
 
-def create_assessment(db: Session, user_id: int):
+def _pick_questions_for_user(db: Session, user: models.User, override_domain: Optional[str] = None, limit: int = 5):
+    track_key = override_domain or resolve_track_key(
+        user.student_class,
+        exam_track=user.exam_track,
+        btech_domain=user.btech_domain,
+        board_or_stream=user.board_or_stream,
+    )
+    questions = (
+        db.query(models.AssessmentQuestion)
+        .filter(
+            models.AssessmentQuestion.track == user.student_class,
+            models.AssessmentQuestion.domain == track_key,
+        )
+        .limit(limit)
+        .all()
+    )
+    if not questions:
+        questions = (
+            db.query(models.AssessmentQuestion)
+            .filter(models.AssessmentQuestion.track == user.student_class)
+            .limit(limit)
+            .all()
+        )
+    if not questions:
+        questions = db.query(models.AssessmentQuestion).limit(limit).all()
+    return track_key, questions
+
+
+def create_assessment(db: Session, user_id: int, override_domain: Optional[str] = None):
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user:
+        raise ValueError("User not found")
+
+    track_key, questions = _pick_questions_for_user(db, user, override_domain=override_domain)
     assessment = models.Assessment(
         user_id=user_id,
-        title="Diagnostic Assessment",
+        title=f"{user.student_class.upper()} ({track_key.upper()}) Diagnostic Quiz",
+        track_key=track_key,
     )
     db.add(assessment)
     db.flush()
-    _create_static_questions(db, assessment.id)
+
+    for q in questions:
+        db.add(
+            models.AssessmentAttempt(
+                assessment_id=assessment.id,
+                question_id=q.id,
+                answer=None,
+                is_correct=False,
+            )
+        )
+    db.commit()
     db.refresh(assessment)
-    # Load related questions via relationship (assessment.questions not defined – use join)
-    # For simplicity, we fetch the attempts which link to questions
-    assessment.questions = [attempt.question for attempt in assessment.attempts]
-    return assessment
+    return assessment, questions
+
+
+def parse_options(raw_options: str) -> list[str]:
+    try:
+        parsed = json.loads(raw_options or "[]")
+        return parsed if isinstance(parsed, list) else []
+    except json.JSONDecodeError:
+        return []
+
 
 def evaluate_assessment(db: Session, user_id: int, assessment_id: int, answers: list[str]):
-    assessment = db.query(models.Assessment).filter(models.Assessment.id == assessment_id, models.Assessment.user_id == user_id).first()
+    assessment = (
+        db.query(models.Assessment)
+        .filter(models.Assessment.id == assessment_id, models.Assessment.user_id == user_id)
+        .first()
+    )
     if not assessment:
         raise ValueError("Assessment not found")
-    # map answers to attempts
-    attempts = db.query(models.AssessmentAttempt).filter(models.AssessmentAttempt.assessment_id == assessment_id).order_by(models.AssessmentAttempt.id).all()
+
+    attempts = (
+        db.query(models.AssessmentAttempt)
+        .filter(models.AssessmentAttempt.assessment_id == assessment_id)
+        .order_by(models.AssessmentAttempt.id)
+        .all()
+    )
+
     score = 0
-    for attempt, answer in zip(attempts, answers):
-        attempt.answer = answer
-        correct = attempt.question.correct_option == answer
-        attempt.is_correct = correct
-        if correct:
+    review = []
+    for idx, attempt in enumerate(attempts):
+        selected = answers[idx] if idx < len(answers) else ""
+        attempt.answer = selected
+        is_correct = (attempt.question.correct_option == selected)
+        attempt.is_correct = is_correct
+        if is_correct:
             score += 1
-    assessment.score = score
-    assessment.completed_at = datetime.utcnow()
+        review.append(
+            {
+                "question_id": attempt.question_id,
+                "selected_answer": selected,
+                "correct_option": attempt.question.correct_option,
+                "is_correct": is_correct,
+                "explanation": attempt.question.explanation,
+            }
+        )
+
+    total = len(attempts)
+    percentage = round((score / total) * 100) if total else 0
+    assessment.score = percentage
+    assessment.completed_at = datetime.now(timezone.utc)
     db.commit()
-    passed = score >= len(attempts) * 0.7
-    feedback = f"You scored {score}/{len(attempts)}. {'Great job!' if passed else 'Consider reviewing the topics.'}"
-    return {"score": score, "passed": passed, "feedback": feedback}
+
+    passed = percentage >= 60
+    feedback = (
+        f"Great job! You scored {score}/{total} ({percentage}%). Keep building momentum."
+        if passed
+        else f"You scored {score}/{total} ({percentage}%). Review the explanations below and revisit foundational modules."
+    )
+    return {
+        "score": score,
+        "total": total,
+        "percentage": percentage,
+        "passed": passed,
+        "feedback": feedback,
+        "review": review,
+    }
+
 
 def get_assessment(db: Session, user_id: int, assessment_id: int):
-    return db.query(models.Assessment).filter(models.Assessment.id == assessment_id, models.Assessment.user_id == user_id).first()
+    return (
+        db.query(models.Assessment)
+        .filter(models.Assessment.id == assessment_id, models.Assessment.user_id == user_id)
+        .first()
+    )

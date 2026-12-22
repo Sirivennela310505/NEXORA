@@ -1,18 +1,34 @@
 import React from 'react';
-import { 
+import {
   LayoutDashboard,
-  GitBranch, 
-  BookOpen, 
-  BarChart3, 
-  Edit3, 
-  Bot, 
+  GitBranch,
+  BookOpen,
+  BarChart3,
+  Bot,
   Sliders,
   LogOut,
   Trophy,
-  X
+  Award,
+  Briefcase,
+  ShieldCheck,
+  Layers,
+  FileText,
+  Globe2,
+  Compass,
+  X,
 } from 'lucide-react';
 import { NexoraLogo } from '../common/NexoraLogo';
 import type { UserProfile } from '../../engine/types';
+
+interface NavGroup {
+  title: string;
+  items: {
+    id: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+  }[];
+}
 
 interface AppSidebarProps {
   activeTab: string;
@@ -29,152 +45,155 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
   profile,
   onSignOut,
   isOpenMobile = false,
-  onCloseMobile
+  onCloseMobile,
 }) => {
-  const isTechStudent = profile.goalCategory === 'internship' || profile.goalCategory === 'swe' || profile.educationLevel === 'Undergraduate' || profile.goalCategory === 'career_switch';
+  const studentClass =
+    profile.studentClass ||
+    (profile.educationLevel === 'Class 10'
+      ? '10th'
+      : profile.educationLevel === 'Class 11' || profile.educationLevel === 'Class 12'
+      ? 'inter'
+      : 'btech');
 
-  const navItems = [
-    {
-      id: 'dashboard',
-      label: 'Dashboard & Targets',
-      icon: LayoutDashboard,
-      desc: 'Daily targets & quizzes'
-    },
-    {
-      id: 'roadmap',
-      label: 'Flowchart Roadmap',
-      icon: GitBranch,
-      badge: 'Prerequisite DAG'
-    },
-    {
-      id: 'resources',
-      label: 'Free Books & Resources',
-      icon: BookOpen,
-      badge: profile.goalCategory === 'jee' ? 'Disha / HCV' : '100% Free'
-    },
-    {
-      id: 'diary',
-      label: 'Study Diary & Notes',
-      icon: Edit3
-    },
-    {
-      id: 'analytics',
-      label: 'Skill Gaps & Quizzes',
-      icon: BarChart3
-    },
-    ...(isTechStudent ? [{
-      id: 'career',
-      label: 'Internships & Drives',
-      icon: Trophy,
-      badge: 'Phase 1 DSA'
-    }] : []),
-    {
-      id: 'ai-navigator',
-      label: 'AI Pathfinder Tutor',
-      icon: Bot
-    },
-    {
-      id: 'profile',
-      label: 'Profile & Settings',
-      icon: Sliders
-    }
-  ];
+  const navGroups: NavGroup[] =
+    studentClass === '10th'
+      ? [
+          {
+            title: 'Class 10 Workspace',
+            items: [
+              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+              { id: 'c10-boards', label: 'All-India Boards', icon: Globe2, badge: '31' },
+              { id: 'resources', label: 'Subjects & Resources', icon: BookOpen },
+              { id: 'c10-next-steps', label: 'What Next? (11th/12th)', icon: Compass, badge: 'Guide' },
+              { id: 'career', label: 'Scholarships', icon: Trophy },
+              { id: 'ai-navigator', label: 'AI Mentor', icon: Bot },
+            ],
+          },
+          {
+            title: 'Account',
+            items: [{ id: 'profile', label: 'Profile & Security', icon: Sliders }],
+          },
+        ]
+      : studentClass === 'inter'
+      ? [
+          {
+            title: 'Class 12 Workspace',
+            items: [
+              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+              { id: 'inter-syllabus', label: 'Roadmap & Syllabus', icon: GitBranch, badge: profile.goalCategory === 'neet' ? 'NEET' : 'JEE' },
+              { id: 'inter-resources', label: 'Resources & PYQs', icon: BookOpen },
+              { id: 'inter-practice', label: 'Practice & Mocks', icon: BarChart3 },
+              { id: 'inter-colleges', label: profile.goalCategory === 'neet' ? 'How to Get AIIMS' : 'How to Get IIT', icon: Award },
+              { id: 'inter-next-steps', label: 'What Next? (After 12th)', icon: Compass, badge: 'Guide' },
+              { id: 'ai-navigator', label: 'AI Mentor', icon: Bot },
+            ],
+          },
+          {
+            title: 'Account',
+            items: [{ id: 'profile', label: 'Profile & Security', icon: Sliders }],
+          },
+        ]
+      : [
+          {
+            title: 'B.Tech Workspace',
+            items: [
+              { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+              { id: 'learning', label: 'Learning', icon: Layers },
+              { id: 'resources', label: 'Resources', icon: BookOpen },
+              { id: 'internships', label: 'Internships', icon: Briefcase },
+              { id: 'hackathons', label: 'Hackathons', icon: Trophy },
+              { id: 'resume', label: 'ATS Resume', icon: FileText },
+              { id: 'ai-navigator', label: 'AI Mentor', icon: Bot },
+            ],
+          },
+          {
+            title: 'Account',
+            items: [
+              { id: 'profile', label: 'Profile & Security', icon: Sliders },
+            ],
+          },
+        ];
 
   const handleTabClick = (id: string) => {
     onSelectTab(id);
-    if (onCloseMobile) {
-      onCloseMobile();
-    }
+    if (onCloseMobile) onCloseMobile();
   };
 
   const sidebarContent = (
-    <div className="w-72 h-full bg-black border-r border-white/[0.08] flex flex-col justify-between p-4 selection:bg-brand-500 selection:text-white overflow-y-auto">
-      {/* Top Section: Logo, Mobile Close & Profile */}
+    <div className="w-[260px] h-full bg-[#06080f] border-r border-white/[0.08] flex flex-col justify-between p-3.5 overflow-y-auto">
       <div className="space-y-5">
-        
-        {/* Brand Logo Header */}
-        <div className="px-2 py-2 border-b border-white/[0.06] flex items-center justify-between">
+        {/* Brand */}
+        <div className="px-2 py-2.5 flex items-center justify-between border-b border-white/[0.06]">
           <NexoraLogo size="sm" />
-          
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-              PRO
+          <div className="flex items-center gap-1.5">
+            <span className="text-[9px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20 flex items-center gap-1 whitespace-nowrap">
+              <ShieldCheck className="w-2.5 h-2.5" />
+              Portal
             </span>
             {onCloseMobile && (
-              <button
-                onClick={onCloseMobile}
-                className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-zinc-900 transition-colors"
-                aria-label="Close menu"
-              >
-                <X className="w-5 h-5" />
+              <button onClick={onCloseMobile} className="md:hidden p-1 text-slate-400 hover:text-white" aria-label="Close menu">
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
         </div>
 
-        {/* Student Mini Profile Box */}
-        <div className="p-3.5 rounded-2xl bg-zinc-950 border border-white/[0.08] space-y-2.5 text-left">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-black font-extrabold text-xs shadow-md shadow-cyan-500/20">
-              {profile.fullName.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-xs font-bold text-white truncate">{profile.fullName}</h3>
-              <span className="text-[11px] text-slate-400 block truncate">{profile.educationLevel}</span>
-            </div>
+        {/* Profile pill */}
+        <div className="px-3 py-2.5 rounded-2xl bg-zinc-950/90 border border-white/[0.07] flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-black font-black text-xs shrink-0">
+            {profile.fullName.charAt(0).toUpperCase()}
           </div>
-
-          <div className="p-2 rounded-xl bg-black border border-white/[0.06] text-[11px] space-y-0.5">
-            <div className="flex items-center justify-between text-slate-400">
-              <span>Target:</span>
-              <span className="text-cyan-400 font-bold">{profile.dailyAvailabilityMinutes}m/day</span>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-bold text-white truncate">{profile.fullName}</div>
+            <div className="text-[10px] font-mono text-cyan-300 truncate">
+              {profile.rollNumber || studentClass.toUpperCase()}
             </div>
-            <div className="font-semibold text-slate-200 truncate text-[11px]">{profile.goalTitle}</div>
           </div>
         </div>
 
-        {/* Navigation Buttons List */}
-        <nav className="space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeTab === item.id;
-
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleTabClick(item.id)}
-                className={`w-full p-3 rounded-2xl text-xs font-bold transition-all flex items-center justify-between gap-3 text-left ${
-                  isActive
-                    ? 'bg-white text-black shadow-lg shadow-white/10 font-extrabold scale-[1.01]'
-                    : 'text-slate-400 hover:text-white hover:bg-zinc-900/80'
-                }`}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-black' : 'text-slate-400'}`} />
-                  <span className="truncate">{item.label}</span>
-                </div>
-
-                {item.badge && (
-                  <span className={`text-[9px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0 ${
-                    isActive
-                      ? 'bg-black text-white'
-                      : 'bg-zinc-900 text-cyan-400 border border-white/[0.08]'
-                  }`}>
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        {/* Navigation */}
+        <nav className="space-y-5">
+          {navGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                {group.title}
+              </div>
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleTabClick(item.id)}
+                    className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between gap-2 text-left ${
+                      isActive
+                        ? 'bg-cyan-400/15 text-cyan-300 border border-cyan-400/30 font-bold'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-cyan-300' : 'text-slate-500'}`} />
+                      <span className="truncate">{item.label}</span>
+                    </div>
+                    {item.badge && (
+                      <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-bold uppercase shrink-0 ${
+                        isActive ? 'bg-cyan-400 text-black' : 'bg-white/[0.06] text-slate-400'
+                      }`}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
-
       </div>
 
-      {/* Bottom Section: Sign Out */}
-      <div className="pt-4 border-t border-white/[0.06] space-y-2">
+      <div className="pt-3 border-t border-white/[0.06]">
         <button
           onClick={onSignOut}
-          className="w-full p-3 rounded-2xl bg-zinc-950 hover:bg-zinc-900 border border-white/[0.06] hover:border-white/[0.12] text-xs font-semibold text-slate-400 hover:text-rose-400 transition-colors flex items-center justify-center gap-2"
+          className="w-full py-2.5 rounded-xl bg-black/60 hover:bg-rose-500/10 border border-white/[0.07] hover:border-rose-500/30 text-xs font-semibold text-slate-400 hover:text-rose-400 transition-colors flex items-center justify-center gap-2"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -185,23 +204,11 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
 
   return (
     <>
-      {/* Desktop Sticky Sidebar */}
-      <aside className="hidden md:flex h-screen shrink-0 sticky top-0 z-30">
-        {sidebarContent}
-      </aside>
-
-      {/* Mobile Drawer with Backdrop */}
+      <aside className="hidden md:flex h-screen shrink-0 sticky top-0 z-30">{sidebarContent}</aside>
       {isOpenMobile && (
-        <div className="fixed inset-0 z-50 md:hidden flex animate-fade-in">
-          {/* Backdrop overlay */}
-          <div 
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={onCloseMobile}
-          />
-          {/* Sliding Content */}
-          <div className="relative z-50 h-full max-w-[85vw] shadow-2xl animate-slide-right">
-            {sidebarContent}
-          </div>
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onCloseMobile} />
+          <div className="relative z-50 h-full max-w-[85vw] shadow-2xl">{sidebarContent}</div>
         </div>
       )}
     </>

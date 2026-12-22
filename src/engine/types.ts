@@ -122,6 +122,13 @@ export interface UserProfile {
   onboardingCompleted: boolean;
   educationLevel: EducationLevel;
   branchOrStream?: string;
+  studentClass?: '10th' | 'inter' | 'btech';
+  rollNumber?: string;
+  boardOrStream?: string;
+  examTrack?: string;
+  btechDomain?: string;
+  yearOrGrade?: string;
+  institution?: string;
   goalCategory: GoalCategory;
   goalTitle: string;
   goalNaturalLanguage: string;

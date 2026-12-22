@@ -5,7 +5,8 @@ import {
   MicOff, 
   CheckCircle2, 
   BrainCircuit, 
-  User
+  User,
+  Bot
 } from 'lucide-react';
 import type { EducationLevel, GoalCategory, UserProfile } from '../../engine/types';
 import { initializeSkillsForGoal } from '../../engine/skillGapEngine';

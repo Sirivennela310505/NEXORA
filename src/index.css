@@ -87,3 +87,223 @@
   background: rgba(15, 15, 15, 0.95);
   border-color: rgba(96, 165, 250, 0.25);
 }
+
+/* Smooth cinematic motion for 3D login background */
+@keyframes nexora-ken-burns {
+  0% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(0%, 0%, 0);
+  }
+}
+
+.animate-ken-burns {
+  animation: nexora-ken-burns 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes nexora-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float-slow {
+  animation: nexora-float-slow 7s ease-in-out infinite;
+}
+
+@keyframes nexora-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: nexora-fade-in 0.35s ease-out both;
+}
+
+/* =====================================================
+   LIGHT THEME OVERRIDES (toggled via html.light class)
+   Clean, bright, colorful SaaS daylight aesthetic
+   ===================================================== */
+html.light body {
+  background: linear-gradient(135deg, #eef6ff 0%, #f5f3ff 50%, #ecfeff 100%) !important;
+  color: #0f172a !important;
+}
+
+html.light .min-h-screen.bg-black,
+html.light .flex.h-screen.bg-black,
+html.light main.bg-black {
+  background: linear-gradient(135deg, #eef6ff 0%, #f6f4ff 55%, #ecfeff 100%) !important;
+}
+
+html.light .bg-\[\#03060d\],
+html.light .bg-black,
+html.light .bg-black\/90,
+html.light .bg-black\/80,
+html.light .bg-black\/75,
+html.light .bg-black\/70,
+html.light .bg-black\/60,
+html.light .bg-black\/55,
+html.light .bg-black\/50,
+html.light .bg-black\/45,
+html.light .bg-black\/40 {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+
+html.light .bg-\[\#06080f\],
+html.light .bg-\[\#05070c\],
+html.light .bg-\[\#070b14\]\/88,
+html.light .bg-\[\#070b14\]\/82,
+html.light .bg-zinc-950,
+html.light .bg-zinc-950\/90,
+html.light .bg-zinc-950\/80 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #dbe4f0 !important;
+  box-shadow: 0 8px 26px -10px rgba(37, 99, 235, 0.14);
+}
+
+/* Keep sticky header crisp bright glass */
+html.light header {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Colorful soft-gradient hero banners inside dashboards in Light Theme */
+html.light .bg-gradient-to-br.from-cyan-950\/40,
+html.light .bg-gradient-to-br.from-blue-950\/50,
+html.light .bg-gradient-to-br.from-emerald-950\/50,
+html.light .bg-gradient-to-br.from-cyan-950\/35 {
+  background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 55%, #ecfdf5 100%) !important;
+  border-color: #bae6fd !important;
+}
+
+html.light .bg-gradient-to-r.from-emerald-950\/35 {
+  background: linear-gradient(90deg, #d1fae5 0%, #e0f2fe 100%) !important;
+  border-color: #6ee7b7 !important;
+}
+
+html.light .bg-zinc-900,
+html.light .bg-zinc-900\/80,
+html.light .bg-zinc-900\/90 {
+  background-color: #eef2ff !important;
+}
+
+html.light .bg-\[\#04070e\] {
+  background-color: #f4f7fc !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.light .border-white\/\[0\.06\],
+html.light .border-white\/\[0\.07\],
+html.light .border-white\/\[0\.08\],
+html.light .border-white\/\[0\.1\],
+html.light .border-white\/\[0\.12\],
+html.light .border-white\/\[0\.14\],
+html.light .border-white\/\[0\.15\],
+html.light .border-white\/\[0\.18\] {
+  border-color: #dbe4f0 !important;
+}
+
+html.light .text-cyan-300,
+html.light .text-cyan-400 {
+  color: #0369a1 !important;
+}
+
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html.light .text-purple-300,
+html.light .text-purple-400 {
+  color: #6d28d9 !important;
+}
+
+html.light .text-rose-200,
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important;
+}
+
+html.light input,
+html.light textarea,
+html.light select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Keep solid colorful CTA buttons crisp with high-contrast text */
+html.light .bg-gradient-to-r.from-cyan-500.to-blue-600,
+html.light .bg-gradient-to-r.from-blue-600,
+html.light .bg-gradient-to-r.from-blue-600 h2,
+html.light .bg-gradient-to-r.from-blue-600 p {
+  color: #ffffff !important;
+}
+
+html.light .bg-cyan-400,
+html.light .bg-emerald-400,
+html.light .bg-amber-400 {
+  color: #020617 !important;
+}
+
+html.light .bg-white.text-black,
+html.light .bg-slate-900.text-white {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.light .bg-\[\#04070e\] .text-white {
+  color: #ffffff !important;
+}
+
+html.light .bg-white.text-slate-900 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #eff6ff;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #93c5fd;
+}
