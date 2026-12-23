@@ -158,7 +158,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
           ? data.detail
           : Array.isArray(data?.detail)
           ? data.detail[0]?.msg || 'Validation error'
-          : response.statusText || 'Request failed';
+          : response.status === 404
+          ? 'API endpoint not found (backend may not be deployed yet).'
+          : response.statusText || `Request failed (HTTP ${response.status})`;
       throw new Error(detail);
     }
 
