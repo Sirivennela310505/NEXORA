@@ -22,6 +22,10 @@
   * {
     border-color: rgba(255, 255, 255, 0.08);
   }
+  html {
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     background-color: #000000 !important;
     color: #f8fafc;
@@ -29,6 +33,31 @@
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+    max-width: 100%;
+  }
+  button, a {
+    touch-action: manipulation;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal mobile chip bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Prevent unwanted mobile Safari zoom when focusing inputs */
+@media (max-width: 639px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px;
   }
 }
 

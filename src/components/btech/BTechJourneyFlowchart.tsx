@@ -122,8 +122,12 @@ export const BTechJourneyFlowchart: React.FC<BTechJourneyFlowchartProps> = ({
         </span>
       </div>
 
+      <div className="md:hidden text-[10.5px] font-semibold text-slate-400 flex items-center justify-between px-1">
+        <span>Swipe map → or tap a stage below</span>
+      </div>
+
       <div
-        className={`w-full overflow-x-auto rounded-2xl border p-3 transition-colors ${
+        className={`w-full overflow-x-auto rounded-2xl border p-2.5 sm:p-3 transition-colors ${
           isLight ? 'bg-[#f4f7fc] border-slate-200' : 'bg-[#04070e] border-white/[0.07]'
         }`}
       >

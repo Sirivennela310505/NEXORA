@@ -64,7 +64,7 @@ export function getGoalAwareNavigatorConfig(profile: UserProfile): NavigatorInit
   // 2. NEET (Medical Entrance)
   if (cat === 'neet' || goalLower.includes('neet') || goalLower.includes('medical') || goalLower.includes('doctor')) {
     return {
-      greeting: `Hello ${firstName}! I am your **NEXORA AI NEET Mentor & Medical Pathfinder**.\n\n` +
+      greeting: `Hello ${firstName}! I am your **NEXORA AI NEET Mentor & Medical Navigator**.\n\n` +
         `I am actively tracking your score trajectory toward **${profile.goalTitle}** (Target: 680+ Score).\n\n` +
         `Ask me anything about NCERT Biology retention, High-Yield Botany/Zoology diagrams, Organic/Inorganic Chemistry conversions, Physics numerical shortcuts, or revision schedules.`,
       suggestedActions: [

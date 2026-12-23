@@ -59,7 +59,7 @@ export const ConversationalAIAssistant: React.FC<ConversationalAIAssistantProps>
     {
       id: 'ai-1',
       sender: 'ai',
-      text: `Hello ${userFullName.split(' ')[0]}! 👋 I'm **NEXORA AI**, your personal learning pathfinder.\n\n` +
+      text: `Hello ${userFullName.split(' ')[0]}! 👋 I'm **NEXORA AI**, your personal learning mentor.\n\n` +
         `To build your personalized roadmap and mind-map, let's understand where you want to go.\n\n` +
         `**What is your primary goal or dream target right now?**`,
       options: [

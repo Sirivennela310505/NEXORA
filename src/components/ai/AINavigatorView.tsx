@@ -242,12 +242,12 @@ export const AINavigatorView: React.FC<AINavigatorViewProps> = ({ profile, onNav
     : 'bg-zinc-950 border-white/[0.08] shadow-2xl';
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100vh-116px)] min-h-[540px] gap-4">
+    <div className="max-w-4xl mx-auto flex flex-col h-[calc(100dvh-96px)] sm:h-[calc(100dvh-116px)] min-h-[420px] gap-3 sm:gap-4">
       {/* Crisp Modern Chat Header */}
-      <div className={`p-4 sm:p-5 rounded-3xl border flex items-center justify-between gap-4 shrink-0 ${shellClass}`}>
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20 shrink-0">
-            <Bot className="w-6 h-6" />
+      <div className={`p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl border flex items-center justify-between gap-2.5 sm:gap-4 shrink-0 ${shellClass}`}>
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-lg shadow-cyan-500/20 shrink-0">
+            <Bot className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">

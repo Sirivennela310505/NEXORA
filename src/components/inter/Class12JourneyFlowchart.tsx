@@ -108,9 +108,13 @@ export const Class12JourneyFlowchart: React.FC<Class12JourneyFlowchartProps> = (
         </span>
       </div>
 
+      <div className="md:hidden text-[10.5px] font-semibold text-slate-400 px-1">
+        Swipe map → or tap a stage below
+      </div>
+
       {/* Seamless Theme-Matched SVG Flowchart Canvas */}
       <div
-        className={`w-full overflow-x-auto rounded-2xl border p-3 transition-colors ${
+        className={`w-full overflow-x-auto rounded-2xl border p-2.5 sm:p-3 transition-colors ${
           isLight
             ? 'bg-[#f4f7fc] border-slate-200'
             : 'bg-[#04070e] border-white/[0.07]'
@@ -180,6 +184,26 @@ export const Class12JourneyFlowchart: React.FC<Class12JourneyFlowchartProps> = (
 
           {keys.map(renderNode)}
         </svg>
+      </div>
+
+      {/* Tap-Friendly Stage Selector Chips (especially great on mobile) */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
+        {keys.map((k) => {
+          const n = nodes[k];
+          const active = selected === k;
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setSelected(k)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 ${
+                active ? 'bg-cyan-400 text-black border-cyan-400' : 'bg-black text-slate-400 border-white/[0.1] hover:text-white'
+              }`}
+            >
+              {n.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Selected Stage Clean Details */}

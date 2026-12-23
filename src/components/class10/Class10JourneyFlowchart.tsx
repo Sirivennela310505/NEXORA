@@ -77,7 +77,11 @@ export const Class10JourneyFlowchart: React.FC = () => {
         </span>
       </div>
 
-      <div className={`w-full overflow-x-auto rounded-2xl border p-3 ${isLight ? 'bg-[#f4f7fc] border-slate-200' : 'bg-[#04070e] border-white/[0.07]'}`}>
+      <div className="md:hidden text-[10.5px] font-semibold text-slate-400 px-1">
+        Swipe map → or tap a stage below
+      </div>
+
+      <div className={`w-full overflow-x-auto rounded-2xl border p-2.5 sm:p-3 ${isLight ? 'bg-[#f4f7fc] border-slate-200' : 'bg-[#04070e] border-white/[0.07]'}`}>
         <svg viewBox="0 0 980 365" className="w-full min-w-[680px] h-auto select-none">
           <defs>
             <marker id="k10Arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
@@ -109,6 +113,26 @@ export const Class10JourneyFlowchart: React.FC = () => {
 
           {(['ncert', 'mocks', 'boards', 'mpc', 'bipc', 'mec', 'diploma'] as const).map(renderNode)}
         </svg>
+      </div>
+
+      {/* Tap-Friendly Stage Selector Chips (especially great on mobile) */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
+        {(['ncert', 'mocks', 'boards', 'mpc', 'bipc', 'mec', 'diploma'] as const).map((k) => {
+          const n = CLASS10_FLOW_NODES[k];
+          const active = selected === k;
+          return (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setSelected(k)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 ${
+                active ? 'bg-emerald-400 text-black border-emerald-400' : 'bg-black text-slate-400 border-white/[0.1] hover:text-white'
+              }`}
+            >
+              {n.label}
+            </button>
+          );
+        })}
       </div>
 
       <div className="p-4 sm:p-5 rounded-2xl bg-black/75 border border-white/[0.08] space-y-3">

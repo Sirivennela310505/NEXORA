@@ -124,7 +124,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
       `Daily Study Allocation: ${profile.dailyAvailabilityMinutes || 90} Minutes per day`,
       `Preferred Learning Style: ${profile.learningPreference || 'Mixed'}`,
       `Target Completion: ${profile.targetDate || 'Upcoming Milestone Cycle'}`,
-      `Plan Version: v${profile.pathVersion || 1} (Engine: NEXORA Adaptive Pathfinder)`
+      `Plan Version: v${profile.pathVersion || 1} (Engine: NEXORA Adaptive Learning Engine)`
     ];
 
     learnerDetails.forEach(detail => {
@@ -210,7 +210,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
     doc.setTextColor(14, 165, 233);
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.text('4. Adaptive AI Pathfinder Recommendations', 14, yPos);
+    doc.text('4. NEXORA Adaptive AI Recommendations', 14, yPos);
     yPos += 7;
 
     doc.setTextColor(71, 85, 105);

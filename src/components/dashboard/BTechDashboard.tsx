@@ -94,18 +94,18 @@ export const BTechDashboard: React.FC<BTechDashboardProps> = ({
       </div>
 
       {/* 2. 4 Crisp SaaS KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {kpis.map((k) => {
           const Icon = k.icon;
           return (
-            <div key={k.label} className="p-4 sm:p-5 rounded-2xl bg-zinc-950 border border-white/[0.08] flex items-start justify-between gap-3">
+            <div key={k.label} className="p-3.5 sm:p-5 rounded-2xl bg-zinc-950 border border-white/[0.08] flex items-start justify-between gap-2 sm:gap-3 min-w-0">
               <div className="space-y-1 min-w-0">
-                <div className="text-[11px] font-semibold text-slate-400">{k.label}</div>
-                <div className="text-2xl font-black text-white font-mono tracking-tight">{k.value}</div>
-                <div className="text-[10.5px] text-slate-500">{k.sub}</div>
+                <div className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 leading-snug">{k.label}</div>
+                <div className="text-xl sm:text-2xl font-black text-white font-mono tracking-tight">{k.value}</div>
+                <div className="text-[10px] sm:text-[10.5px] text-slate-500 truncate">{k.sub}</div>
               </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${k.color}`}>
-                <Icon className="w-5 h-5" />
+              <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${k.color}`}>
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
             </div>
           );

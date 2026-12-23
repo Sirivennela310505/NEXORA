@@ -180,7 +180,7 @@ export function App() {
   return (
     <div className="min-h-screen bg-black text-slate-100 selection:bg-cyan-500 selection:text-black">
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-md p-4 rounded-2xl bg-zinc-900 border border-cyan-400/40 text-xs text-slate-200 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
+        <div className="fixed bottom-4 left-3 right-3 sm:left-auto sm:bottom-6 sm:right-6 z-50 sm:max-w-md p-3.5 sm:p-4 rounded-2xl bg-zinc-900 border border-cyan-400/40 text-xs text-slate-200 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
             <strong className="text-white font-semibold">NEXORA Portal</strong>
@@ -196,7 +196,7 @@ export function App() {
           onToggleTheme={toggleTheme}
         />
       ) : (
-        <div className="flex h-screen w-screen overflow-hidden bg-black text-slate-100">
+        <div className="flex h-[100dvh] w-full overflow-hidden bg-black text-slate-100">
           <AppSidebar
             activeTab={activeTab}
             onSelectTab={handleNavigateWithPayload}
@@ -206,13 +206,13 @@ export function App() {
             onCloseMobile={() => setIsMobileMenuOpen(false)}
           />
 
-          <main className="flex-1 h-screen overflow-y-auto bg-black flex flex-col">
+          <main className="flex-1 h-[100dvh] overflow-y-auto overflow-x-hidden bg-black flex flex-col min-w-0">
             {/* Top Workspace Bar */}
-            <div className="sticky top-0 z-40 h-14 shrink-0 bg-black/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-7 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="sticky top-0 z-40 h-14 shrink-0 bg-black/90 backdrop-blur-md border-b border-white/[0.08] px-3 sm:px-7 flex items-center justify-between gap-2 sm:gap-4">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button
                   onClick={() => setIsMobileMenuOpen(true)}
-                  className="md:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-300"
+                  className="md:hidden p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-300 shrink-0"
                   aria-label="Open menu"
                 >
                   <Menu className="w-4 h-4 text-cyan-400" />
@@ -221,33 +221,39 @@ export function App() {
                 {activeTab !== 'dashboard' ? (
                   <button
                     onClick={handleGoBack}
-                    className="px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] hover:border-cyan-400 text-xs font-bold text-white flex items-center gap-1.5 transition-all"
+                    className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] hover:border-cyan-400 text-xs font-bold text-white flex items-center gap-1 sm:gap-1.5 transition-all shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4 text-cyan-400" />
                     <span>Back</span>
                   </button>
                 ) : (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
+                  <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium shrink-0">
                     <Home className="w-3.5 h-3.5 text-cyan-400" />
-                    <span className="hidden sm:inline">Student Dashboard</span>
+                    <span className="font-bold text-white sm:font-medium sm:text-slate-400">NEXORA</span>
+                    <span className="hidden sm:inline text-slate-500">• Dashboard</span>
                   </div>
                 )}
 
                 {activeTab !== 'dashboard' && (
-                  <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400">
-                    <button onClick={() => handleNavigateWithPayload('dashboard')} className="hover:text-white">
-                      Dashboard
-                    </button>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-                    <span className="text-cyan-400 font-bold">{getTabLabel(activeTab)}</span>
-                  </div>
+                  <>
+                    <span className="sm:hidden text-xs font-bold text-cyan-400 truncate max-w-[140px]">
+                      {getTabLabel(activeTab)}
+                    </span>
+                    <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                      <button onClick={() => handleNavigateWithPayload('dashboard')} className="hover:text-white">
+                        Dashboard
+                      </button>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+                      <span className="text-cyan-400 font-bold">{getTabLabel(activeTab)}</span>
+                    </div>
+                  </>
                 )}
               </div>
 
-              <div className="flex items-center gap-3 text-[11px]">
+              <div className="flex items-center gap-2 sm:gap-3 text-[11px] shrink-0">
                 <button
                   onClick={toggleTheme}
-                  className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-200 font-bold flex items-center gap-1.5 transition-colors"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-slate-200 font-bold flex items-center gap-1.5 transition-colors"
                   title={theme === 'dark' ? 'Switch to Light Theme' : 'Switch to Dark Theme'}
                   aria-label="Toggle light and dark theme"
                 >
@@ -265,7 +271,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="px-4 sm:px-7 py-6 flex-1 min-w-0">
+            <div className="px-3 sm:px-7 py-4 sm:py-6 flex-1 min-w-0">
               {activeTab === 'dashboard' && (
                 <DashboardView
                   profile={currentUserProfile}
