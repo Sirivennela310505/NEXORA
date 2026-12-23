@@ -30,7 +30,11 @@ def _default_secret() -> str:
 
 
 def _default_database_url() -> str:
-    env_url = os.getenv("DATABASE_URL", "").strip()
+    env_url = (
+        os.getenv("DATABASE_URL", "").strip()
+        or os.getenv("POSTGRES_URL", "").strip()
+        or os.getenv("POSTGRES_PRISMA_URL", "").strip()
+    )
     if env_url:
         # Normalize legacy postgres:// URLs for SQLAlchemy 2.0
         if env_url.startswith("postgres://"):
