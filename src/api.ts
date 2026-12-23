@@ -375,19 +375,35 @@ export async function extractResumePdf(file: File): Promise<{
 }> {
   const form = new FormData();
   form.append('file', file);
-  const response = await fetch(`${API_URL}/api/resume/extract-pdf`, {
-    method: 'POST',
-    headers: { ...authHeaders() },
-    body: form,
-  });
-  let data: any = null;
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 20000);
   try {
-    data = await response.json();
-  } catch {
-    data = null;
+    const response = await fetch(`${API_URL}/api/resume/extract-pdf`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { ...authHeaders() },
+      body: form,
+    });
+    let data: any = null;
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+    if (!response.ok) {
+      const detail =
+        response.status === 413
+          ? 'PDF file is too large (max 4.5 MB on Vercel).'
+          : data?.detail || response.statusText || `PDF extraction failed (HTTP ${response.status})`;
+      throw new Error(detail);
+    }
+    return data;
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error('PDF upload timed out. Please try a smaller text-based PDF.');
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
   }
-  if (!response.ok) {
-    throw new Error(data?.detail || response.statusText || 'PDF extraction failed');
-  }
-  return data;
 }

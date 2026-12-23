@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     APP_ENV: str = Field(default="development")
     DATABASE_URL: str = Field(default_factory=_default_database_url)
     JWT_SECRET_KEY: str = Field(default_factory=_default_secret)
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60 * 12)  # 12 hours
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60 * 24 * 30)  # 30 days
     ALGORITHM: str = Field(default="HS256")
     FRONTEND_URL: str = Field(default="http://localhost:5173")
     ALLOWED_ORIGINS: str = Field(
