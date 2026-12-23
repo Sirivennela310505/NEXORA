@@ -10,10 +10,10 @@ import {
 import type { UserProfile } from '../../engine/types';
 import { BTECH_DOMAIN_DATASETS, type BTechDomainKey } from '../../data/platformDatasets';
 import {
-  BTECH_JOURNEY_NODES,
   detectYearKey,
   type JourneyNodeKey,
 } from '../../data/btechJourneyData';
+import { getDomainJourneyNodes, normalizeBTechDomain } from '../../data/btechDomainData';
 import { ConnectedTopicFlowchart, type FlowStepNode } from './ConnectedTopicFlowchart';
 
 interface BTechLearningViewProps {
@@ -25,12 +25,9 @@ export const BTechLearningView: React.FC<BTechLearningViewProps> = ({
   profile,
   onNavigate,
 }) => {
-  const domainKey: BTechDomainKey =
-    (profile.btechDomain as BTechDomainKey) &&
-    BTECH_DOMAIN_DATASETS[profile.btechDomain as BTechDomainKey]
-      ? (profile.btechDomain as BTechDomainKey)
-      : 'cse';
+  const domainKey: BTechDomainKey = normalizeBTechDomain(profile.btechDomain);
   const domain = BTECH_DOMAIN_DATASETS[domainKey];
+  const journeyNodes = getDomainJourneyNodes(domainKey);
 
   const myYearKey = detectYearKey(profile.yearOrGrade);
   const [selectedYear, setSelectedYear] = useState<JourneyNodeKey>(myYearKey);
@@ -57,7 +54,7 @@ export const BTechLearningView: React.FC<BTechLearningViewProps> = ({
     });
   };
 
-  const yearNode = BTECH_JOURNEY_NODES[selectedYear];
+  const yearNode = journeyNodes[selectedYear];
   const allItems = [
     ...domain.coreSubjects.map((s) => ({ id: `sub:${s.name}`, label: s.name, desc: s.importance, tag: s.level })),
     ...domain.mustHaveTools.map((t) => ({ id: `tool:${t}`, label: t, desc: 'Industry tool & hands-on stack', tag: 'Tool' })),

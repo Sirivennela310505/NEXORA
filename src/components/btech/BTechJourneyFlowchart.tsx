@@ -11,14 +11,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
-  BTECH_JOURNEY_NODES,
   detectYearKey,
   type JourneyNodeKey,
 } from '../../data/btechJourneyData';
+import { getDomainJourneyNodes } from '../../data/btechDomainData';
 import { useIsLightTheme } from '../../utils/theme';
 
 interface BTechJourneyFlowchartProps {
   yearOrGrade?: string | null;
+  domain?: string | null;
 }
 
 const DARK_COLORS: Record<string, { fill: string; stroke: string; text: string }> = {
@@ -41,11 +42,13 @@ const LIGHT_COLORS: Record<string, { fill: string; stroke: string; text: string 
 
 export const BTechJourneyFlowchart: React.FC<BTechJourneyFlowchartProps> = ({
   yearOrGrade,
+  domain,
 }) => {
   const isLight = useIsLightTheme();
+  const journeyNodes = getDomainJourneyNodes(domain);
   const currentYearKey = detectYearKey(yearOrGrade);
   const [selected, setSelected] = useState<JourneyNodeKey>(currentYearKey);
-  const info = BTECH_JOURNEY_NODES[selected];
+  const info = journeyNodes[selected];
   const PALETTE = isLight ? LIGHT_COLORS : DARK_COLORS;
 
   const pos: Record<JourneyNodeKey, { x: number; y: number; w: number; h: number }> = {
@@ -59,7 +62,7 @@ export const BTechJourneyFlowchart: React.FC<BTechJourneyFlowchartProps> = ({
   };
 
   const renderSvgNode = (key: JourneyNodeKey) => {
-    const node = BTECH_JOURNEY_NODES[key];
+    const node = journeyNodes[key];
     const p = pos[key];
     const c = PALETTE[node.accent] || PALETTE.cyan;
     const isSel = selected === key;
@@ -204,7 +207,7 @@ export const BTechJourneyFlowchart: React.FC<BTechJourneyFlowchartProps> = ({
 
       <div className="flex flex-wrap gap-1.5">
         {(['year1', 'year2', 'year3', 'placements', 'gate', 'abroad', 'year4'] as JourneyNodeKey[]).map((k) => {
-          const n = BTECH_JOURNEY_NODES[k];
+          const n = journeyNodes[k];
           const active = selected === k;
           return (
             <button

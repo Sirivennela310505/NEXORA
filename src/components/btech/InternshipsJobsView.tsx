@@ -13,7 +13,10 @@ import {
 import { getOpportunities, type BackendOpportunity } from '../../api';
 import type { UserProfile } from '../../engine/types';
 import { BTECH_DOMAIN_DATASETS, type BTechDomainKey } from '../../data/platformDatasets';
-import { REAL_INTERNSHIP_PORTALS } from '../../data/btechJourneyData';
+import {
+  DOMAIN_INTERNSHIP_CONFIG,
+  normalizeBTechDomain,
+} from '../../data/btechDomainData';
 
 interface InternshipsJobsViewProps {
   profile: UserProfile;
@@ -24,12 +27,9 @@ export const InternshipsJobsView: React.FC<InternshipsJobsViewProps> = ({
   profile,
   onNavigate,
 }) => {
-  const domainKey: BTechDomainKey =
-    (profile.btechDomain as BTechDomainKey) &&
-    BTECH_DOMAIN_DATASETS[profile.btechDomain as BTechDomainKey]
-      ? (profile.btechDomain as BTechDomainKey)
-      : 'cse';
+  const domainKey: BTechDomainKey = normalizeBTechDomain(profile.btechDomain);
   const domain = BTECH_DOMAIN_DATASETS[domainKey];
+  const internConfig = DOMAIN_INTERNSHIP_CONFIG[domainKey];
 
   const [opportunities, setOpportunities] = useState<BackendOpportunity[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,26 +42,35 @@ export const InternshipsJobsView: React.FC<InternshipsJobsViewProps> = ({
       .finally(() => setLoading(false));
   }, [domainKey]);
 
-  const applySteps = [
-    { step: '01', title: '1-Page ATS Resume Ready', desc: 'Include 2–3 deployed projects with numbers, GitHub links & core skills.' },
-    { step: '02', title: 'Apply Early (First 48 hrs)', desc: 'Use LinkedIn "Past 24 Hours" filter — early applicants get reviewed first.' },
-    { step: '03', title: 'Message Alumni for Referrals', desc: 'Send a short polite LinkedIn note with the exact Job ID + resume link.' },
-    { step: '04', title: 'Practice OAs & Core CS', desc: 'Give timed coding tests weekly on LeetCode / CodeChef & review SQL/OS.' },
-    { step: '05', title: 'Follow Up & Keep Pipeline Full', desc: 'Apply to 5–10 matched roles per week across startups, product & MNCs.' },
-  ];
+  const displayedOpportunities =
+    opportunities.length > 0
+      ? opportunities
+      : internConfig.featuredOpportunities.map((f) => ({
+          id: f.id as any,
+          title: f.title,
+          organization: f.organization,
+          category: f.category,
+          location: f.location,
+          compensation: f.compensation,
+          deadline: f.deadline,
+          description: f.description,
+          url: f.url,
+        }));
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16 text-slate-100">
       {/* Header */}
-      <div className="p-6 rounded-3xl bg-zinc-950 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-5 sm:p-6 rounded-3xl bg-zinc-950 border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[10px] font-bold uppercase">
             <Briefcase className="w-3 h-3" />
-            Real-Time Internship Portals & Guide
+            {domain.shortLabel} Internship Portals &amp; Guide
           </span>
-          <h1 className="text-2xl font-black text-white">Internships & How to Apply</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-white">
+            {domain.shortLabel} Internships &amp; How to Apply
+          </h1>
           <p className="text-xs text-slate-400">
-            Search verified internship websites, follow our 5-step application guide, and explore {domain.shortLabel} roles.
+            Verified internship portals, 5-step application guide, and featured roles tailored strictly for <strong>{domain.fullName}</strong>.
           </p>
         </div>
 
@@ -73,14 +82,14 @@ export const InternshipsJobsView: React.FC<InternshipsJobsViewProps> = ({
         </button>
       </div>
 
-      {/* 1. WHERE REAL INTERNSHIPS ARE AVAILABLE (LIVE SEARCH WEBSITES) */}
+      {/* 1. WHERE REAL INTERNSHIPS ARE AVAILABLE (DOMAIN-SPECIFIC LIVE WEBSITES) */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-white flex items-center gap-2 px-1">
           <Globe className="w-4 h-4 text-cyan-400" />
-          Best Websites to Find & Apply for Real Internships
+          Best Websites for {domain.shortLabel} Internships &amp; Roles
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          {REAL_INTERNSHIP_PORTALS.map((portal) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {internConfig.portals.map((portal) => (
             <a
               key={portal.name}
               href={portal.url}
@@ -104,14 +113,14 @@ export const InternshipsJobsView: React.FC<InternshipsJobsViewProps> = ({
         </div>
       </section>
 
-      {/* 2. HOW TO APPLY (5-STEP GUIDE) */}
-      <section className="p-6 rounded-3xl bg-zinc-950 border border-white/[0.08] space-y-4">
+      {/* 2. HOW TO APPLY (DOMAIN-SPECIFIC 5-STEP GUIDE) */}
+      <section className="p-5 sm:p-6 rounded-3xl bg-zinc-950 border border-white/[0.08] space-y-4">
         <h2 className="text-base font-bold text-white flex items-center gap-2">
           <Rocket className="w-4 h-4 text-emerald-400" />
-          How to Apply & Actually Get Shortlisted
+          How to Get Shortlisted for {domain.shortLabel} Roles
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-          {applySteps.map((s) => (
+          {internConfig.applySteps.map((s) => (
             <div key={s.step} className="p-4 rounded-2xl bg-black/60 border border-white/[0.07] space-y-1.5">
               <span className="text-xs font-black text-emerald-400 font-mono">STEP {s.step}</span>
               <div className="text-xs font-bold text-white">{s.title}</div>
@@ -121,16 +130,16 @@ export const InternshipsJobsView: React.FC<InternshipsJobsViewProps> = ({
         </div>
       </section>
 
-      {/* 3. CURATED DOMAIN OPPORTUNITIES FROM DB */}
+      {/* 3. CURATED DOMAIN OPPORTUNITIES */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-white px-1">
-          Top Featured {domain.shortLabel} Internships & Programs ({opportunities.length})
+          Top Featured {domain.shortLabel} Internships &amp; Programs ({displayedOpportunities.length})
         </h2>
         {loading ? (
           <div className="text-xs text-slate-400 p-6">Loading opportunities...</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {opportunities.map((opp) => (
+            {displayedOpportunities.map((opp) => (
               <div
                 key={opp.id}
                 className="p-5 rounded-3xl bg-zinc-950 border border-white/[0.08] hover:border-cyan-400/40 transition-all flex flex-col justify-between gap-4"

@@ -302,7 +302,7 @@ export function App() {
               )}
 
               {activeTab === 'hackathons' && (
-                <HackathonsView />
+                <HackathonsView profile={currentUserProfile} />
               )}
 
               {activeTab === 'internships' && (

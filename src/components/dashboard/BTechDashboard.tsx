@@ -115,7 +115,7 @@ export const BTechDashboard: React.FC<BTechDashboardProps> = ({
       {/* 3. Balanced 2-Column Real Application Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-8 space-y-5 min-w-0">
-          <BTechJourneyFlowchart yearOrGrade={profile.yearOrGrade} />
+          <BTechJourneyFlowchart yearOrGrade={profile.yearOrGrade} domain={profile.btechDomain} />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
