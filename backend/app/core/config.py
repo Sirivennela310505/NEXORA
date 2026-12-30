@@ -1,7 +1,7 @@
 import os
 import secrets
 from functools import lru_cache
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -50,6 +50,16 @@ class Settings(BaseSettings):
     APP_ENV: str = Field(default="development")
     DATABASE_URL: str = Field(default_factory=_default_database_url)
     JWT_SECRET_KEY: str = Field(default_factory=_default_secret)
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value):
+        raw = str(value or "").strip()
+        if not raw:
+            return _default_database_url()
+        if raw.startswith("postgres://"):
+            return raw.replace("postgres://", "postgresql://", 1)
+        return raw
     ACCESS_TOKEN_EXPIRE_MINUTES: int = Field(default=60 * 24 * 30)  # 30 days
     ALGORITHM: str = Field(default="HS256")
     FRONTEND_URL: str = Field(default="http://localhost:5173")

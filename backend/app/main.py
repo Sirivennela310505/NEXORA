@@ -88,4 +88,15 @@ async def root():
 
 @app.get("/api/health")
 async def health():
-    return JSONResponse({"status": "ok", "service": "nexora-api", "version": "2.0.0"})
+    import os
+    db_url = settings.DATABASE_URL or ""
+    is_postgres = db_url.startswith("postgresql") or db_url.startswith("postgres")
+    is_serverless = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+    return JSONResponse({
+        "status": "ok",
+        "service": "nexora-api",
+        "version": "2.0.0",
+        "database": "postgresql" if is_postgres else ("sqlite-ephemeral" if is_serverless else "sqlite-local"),
+        "persistent": bool(is_postgres or not is_serverless),
+        "jwt_secret_configured": bool(os.getenv("JWT_SECRET_KEY", "").strip()),
+    })
