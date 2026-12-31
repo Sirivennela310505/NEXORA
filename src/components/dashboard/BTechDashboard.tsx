@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Briefcase,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   FileText,
   GitBranch,
   Layers,
@@ -36,6 +38,7 @@ export const BTechDashboard: React.FC<BTechDashboardProps> = ({
   interests = null,
   onEditInterests,
 }) => {
+  const [showFullMap, setShowFullMap] = useState<boolean>(!(interests && interests.completed));
   const recommendedNode =
     interests && interests.completed
       ? buildPersonalizedPlan(profile, interests).recommendedJourneyNode
@@ -103,7 +106,15 @@ export const BTechDashboard: React.FC<BTechDashboardProps> = ({
         </button>
       </div>
 
-      {/* 2. 4 Crisp SaaS KPI Cards */}
+      {/* 2. Personalized "For You" Career Roadmap (HERO — Clean & First!) */}
+      <ForYouRecommendationsCard
+        profile={profile}
+        interests={interests}
+        onEditInterests={() => onEditInterests?.()}
+        onNavigate={(tabId) => onNavigate(tabId)}
+      />
+
+      {/* 2.5 Compact KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {kpis.map((k) => {
           const Icon = k.icon;
@@ -122,22 +133,39 @@ export const BTechDashboard: React.FC<BTechDashboardProps> = ({
         })}
       </div>
 
-      {/* 2.5 Personalized "For You" Section */}
-      <ForYouRecommendationsCard
-        profile={profile}
-        interests={interests}
-        onEditInterests={() => onEditInterests?.()}
-        onNavigate={(tabId) => onNavigate(tabId)}
-      />
-
-      {/* 3. Balanced 2-Column Real Application Grid */}
+      {/* 3. Balanced 2-Column Workspace (Full Flowchart expandable to stay clutter-free!) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <div className="xl:col-span-8 space-y-5 min-w-0">
-          <BTechJourneyFlowchart
-            yearOrGrade={profile.yearOrGrade}
-            domain={profile.btechDomain}
-            preferredNode={recommendedNode}
-          />
+        <div className="xl:col-span-8 space-y-4 min-w-0">
+          <div className="rounded-3xl bg-zinc-950 border border-white/[0.08] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowFullMap((v) => !v)}
+              className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors"
+            >
+              <div>
+                <div className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <GitBranch className="w-4 h-4 text-cyan-400" />
+                  <span>Full 4-Year B.Tech Flowchart (Optional Reference)</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  {showFullMap ? 'Click to hide the big diagram and keep your workspace clean.' : 'Expand anytime to inspect Year 1–4, GATE, MS Abroad & Placements.'}
+                </p>
+              </div>
+              <span className="px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-[11px] font-bold text-cyan-300 inline-flex items-center gap-1 shrink-0">
+                {showFullMap ? 'Hide Map' : 'View Map'}
+                {showFullMap ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </span>
+            </button>
+            {showFullMap && (
+              <div className="p-3 sm:p-4 border-t border-white/[0.06]">
+                <BTechJourneyFlowchart
+                  yearOrGrade={profile.yearOrGrade}
+                  domain={profile.btechDomain}
+                  preferredNode={recommendedNode}
+                />
+              </div>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[

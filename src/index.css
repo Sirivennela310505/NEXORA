@@ -148,6 +148,87 @@
   animation: nexora-float-slow 7s ease-in-out infinite;
 }
 
+/* Cinematic 3D rotating cube/orbital loader for roadmap generation */
+@keyframes nexora-cube-spin {
+  0% {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  50% {
+    transform: rotateX(24deg) rotateY(180deg);
+  }
+  100% {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+
+@keyframes nexora-orbit-spin {
+  0% {
+    transform: rotateX(68deg) rotateZ(0deg);
+  }
+  100% {
+    transform: rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes nexora-orbit-spin-rev {
+  0% {
+    transform: rotateY(68deg) rotateZ(360deg);
+  }
+  100% {
+    transform: rotateY(68deg) rotateZ(0deg);
+  }
+}
+
+.nexora-3d-stage {
+  perspective: 900px;
+}
+
+.nexora-3d-cube {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  transform-style: preserve-3d;
+  animation: nexora-cube-spin 4.2s linear infinite;
+}
+
+.nexora-3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  border: 1.5px solid rgba(56, 189, 248, 0.75);
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(59, 130, 246, 0.14));
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.25), 0 0 24px rgba(56, 189, 248, 0.22);
+  backface-visibility: visible;
+}
+
+.nexora-3d-front  { transform: translateZ(34px); }
+.nexora-3d-back   { transform: rotateY(180deg) translateZ(34px); }
+.nexora-3d-right  { transform: rotateY(90deg) translateZ(34px); }
+.nexora-3d-left   { transform: rotateY(-90deg) translateZ(34px); }
+.nexora-3d-top    { transform: rotateX(90deg) translateZ(34px); }
+.nexora-3d-bottom { transform: rotateX(-90deg) translateZ(34px); }
+
+.nexora-3d-orbit-1 {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  border-top-color: #22d3ee;
+  transform-style: preserve-3d;
+  animation: nexora-orbit-spin 2.8s linear infinite;
+}
+
+.nexora-3d-orbit-2 {
+  position: absolute;
+  width: 156px;
+  height: 156px;
+  border-radius: 9999px;
+  border: 1.5px dashed rgba(129, 140, 248, 0.55);
+  transform-style: preserve-3d;
+  animation: nexora-orbit-spin-rev 4.4s linear infinite;
+}
+
 @keyframes nexora-fade-in {
   from {
     opacity: 0;

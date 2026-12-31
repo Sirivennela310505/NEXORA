@@ -27,6 +27,7 @@ export const BTechResourcesHub: React.FC<BTechResourcesHubProps> = ({ profile })
 
   const [activeKey, setActiveKey] = useState<string>(domainHubs[0].key);
   const [showDomainExtra, setShowDomainExtra] = useState(false);
+  const [essentialOnly, setEssentialOnly] = useState(true);
   const [dbResources, setDbResources] = useState<BackendResource[]>([]);
 
   useEffect(() => {
@@ -38,22 +39,50 @@ export const BTechResourcesHub: React.FC<BTechResourcesHubProps> = ({ profile })
   }, [domainKey]);
 
   const topic = domainHubs.find((t) => t.key === activeKey) || domainHubs[0];
+  const visibleYoutube = essentialOnly ? topic.youtubeClasses.slice(0, 2) : topic.youtubeClasses;
+  const visibleDocs = essentialOnly ? topic.sheetsAndDocs.slice(0, 2) : topic.sheetsAndDocs;
+  const visiblePractice = essentialOnly ? topic.practicePortals.slice(0, 3) : topic.practicePortals;
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-16 text-slate-100">
       {/* Clean Header & Topic Selector */}
       <div className="p-5 sm:p-6 rounded-3xl bg-zinc-950 border border-white/[0.08] space-y-4">
-        <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[10px] font-bold uppercase">
-            <Sparkles className="w-3 h-3" />
-            100% Free • {domainMeta.shortLabel}
-          </span>
-          <h1 className="text-xl sm:text-2xl font-black text-white">
-            {domainMeta.shortLabel} Resources &amp; Topic Flowcharts
-          </h1>
-          <p className="text-xs text-slate-400">
-            Curated strictly for <strong>{domainMeta.fullName}</strong> — follow the connected flowchart, free YouTube classes, official docs &amp; hands-on practice labs.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[10px] font-bold uppercase">
+              <Sparkles className="w-3 h-3" />
+              100% Free • {domainMeta.shortLabel}
+            </span>
+            <h1 className="text-xl sm:text-2xl font-black text-white">
+              {domainMeta.shortLabel} Resources &amp; Topic Flowcharts
+            </h1>
+            <p className="text-xs text-slate-400">
+              {essentialOnly
+                ? `Showing only the top 2–3 best picks for ${domainMeta.fullName} so you never feel overwhelmed.`
+                : `Showing all curated links for ${domainMeta.fullName}.`}
+            </p>
+          </div>
+
+          <div className="inline-flex p-1 rounded-xl bg-black border border-white/[0.1] self-start shrink-0">
+            <button
+              type="button"
+              onClick={() => setEssentialOnly(true)}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                essentialOnly ? 'bg-cyan-400 text-black' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Best Only
+            </button>
+            <button
+              type="button"
+              onClick={() => setEssentialOnly(false)}
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                !essentialOnly ? 'bg-white text-black' : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Show All
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -131,7 +160,7 @@ export const BTechResourcesHub: React.FC<BTechResourcesHubProps> = ({ profile })
               Practice These Questions On:
             </h3>
             <div className="flex flex-wrap gap-2.5">
-              {topic.practicePortals.map((p) => (
+              {visiblePractice.map((p) => (
                 <a
                   key={p.name}
                   href={p.url}
@@ -155,7 +184,7 @@ export const BTechResourcesHub: React.FC<BTechResourcesHubProps> = ({ profile })
                 Best Free YouTube Classes
               </h3>
               <div className="space-y-2.5">
-                {topic.youtubeClasses.map((yt) => (
+                {visibleYoutube.map((yt) => (
                   <a
                     key={yt.title}
                     href={yt.url}
@@ -180,7 +209,7 @@ export const BTechResourcesHub: React.FC<BTechResourcesHubProps> = ({ profile })
                 Curated Sheets & Official Docs
               </h3>
               <div className="space-y-2.5">
-                {topic.sheetsAndDocs.map((sh) => (
+                {visibleDocs.map((sh) => (
                   <a
                     key={sh.title}
                     href={sh.url}

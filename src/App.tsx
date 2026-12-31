@@ -464,6 +464,7 @@ export function App() {
                   goalOutcome: prev?.goalOutcome || '',
                   subInterests: prev?.subInterests || [],
                   focusOrWeakArea: prev?.focusOrWeakArea || '',
+                  biggestChallenge: prev?.biggestChallenge || [],
                   dailyHours: prev?.dailyHours || '2 hrs',
                 }));
                 setShowInterestModal(false);

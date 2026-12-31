@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   Calendar,
   CheckSquare,
+  ChevronDown,
+  ChevronUp,
   Compass,
   ExternalLink,
   Globe2,
@@ -38,6 +40,7 @@ export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
   onEditInterests,
 }) => {
   const firstName = profile.fullName.split(' ')[0];
+  const [showFullMap, setShowFullMap] = useState<boolean>(!(interests && interests.completed));
 
   // Automatically match student's registered State / National board
   const myBoard = React.useMemo(() => {
@@ -151,7 +154,15 @@ export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
         </a>
       </div>
 
-      {/* 2. 4 Crisp KPI Cards */}
+      {/* 2. Personalized Roadmap FIRST (Clean & Zero Clutter!) */}
+      <ForYouRecommendationsCard
+        profile={profile}
+        interests={interests}
+        onEditInterests={() => onEditInterests?.()}
+        onNavigate={(tabId) => onNavigate(tabId)}
+      />
+
+      {/* 2.5 Compact KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {kpis.map((k) => {
           const Icon = k.icon;
@@ -170,18 +181,35 @@ export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
         })}
       </div>
 
-      {/* 2.5 Personalized "For You" Section */}
-      <ForYouRecommendationsCard
-        profile={profile}
-        interests={interests}
-        onEditInterests={() => onEditInterests?.()}
-        onNavigate={(tabId) => onNavigate(tabId)}
-      />
-
       {/* 3. Balanced 2-Column Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <div className="xl:col-span-8 space-y-5 min-w-0">
-          <Class10JourneyFlowchart />
+        <div className="xl:col-span-8 space-y-4 min-w-0">
+          <div className="rounded-3xl bg-zinc-950 border border-white/[0.08] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setShowFullMap((v) => !v)}
+              className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors"
+            >
+              <div>
+                <div className="text-sm font-extrabold text-white flex items-center gap-2">
+                  <Compass className="w-4 h-4 text-emerald-400" />
+                  <span>Full Class 10 &amp; After-10th Stream Flowchart</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  {showFullMap ? 'Hide diagram anytime to keep your dashboard clean.' : 'Optional overview map — click to expand.'}
+                </p>
+              </div>
+              <span className="px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.1] text-[11px] font-bold text-emerald-300 inline-flex items-center gap-1 shrink-0">
+                {showFullMap ? 'Hide Map' : 'View Map'}
+                {showFullMap ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              </span>
+            </button>
+            {showFullMap && (
+              <div className="p-3 sm:p-4 border-t border-white/[0.06]">
+                <Class10JourneyFlowchart />
+              </div>
+            )}
+          </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
