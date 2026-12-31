@@ -17,12 +17,16 @@ import { INDIA_CLASS10_BOARDS } from '../../data/class10StatesData';
 import { Class10JourneyFlowchart } from '../class10/Class10JourneyFlowchart';
 import { SyncedTasksPanel } from './SyncedTasksPanel';
 import { FocusTimerCard } from './FocusTimerCard';
+import { ForYouRecommendationsCard } from './ForYouRecommendationsCard';
+import type { StudentInterestProfile } from '../../data/interestQuestions';
 
 interface Class10DashboardProps {
   profile: UserProfile;
   summary: DashboardSummary | null;
   onNavigate: (tabId: string, payload?: any) => void;
   onRefreshSummary?: () => void;
+  interests?: StudentInterestProfile | null;
+  onEditInterests?: () => void;
 }
 
 export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
@@ -30,6 +34,8 @@ export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
   summary,
   onNavigate,
   onRefreshSummary,
+  interests = null,
+  onEditInterests,
 }) => {
   const firstName = profile.fullName.split(' ')[0];
 
@@ -163,6 +169,14 @@ export const Class10Dashboard: React.FC<Class10DashboardProps> = ({
           );
         })}
       </div>
+
+      {/* 2.5 Personalized "For You" Section */}
+      <ForYouRecommendationsCard
+        profile={profile}
+        interests={interests}
+        onEditInterests={() => onEditInterests?.()}
+        onNavigate={(tabId) => onNavigate(tabId)}
+      />
 
       {/* 3. Balanced 2-Column Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

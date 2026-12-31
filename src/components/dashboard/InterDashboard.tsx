@@ -15,6 +15,8 @@ import type { UserProfile } from '../../engine/types';
 import { Class12JourneyFlowchart } from '../inter/Class12JourneyFlowchart';
 import { SyncedTasksPanel } from './SyncedTasksPanel';
 import { FocusTimerCard } from './FocusTimerCard';
+import { ForYouRecommendationsCard } from './ForYouRecommendationsCard';
+import type { StudentInterestProfile } from '../../data/interestQuestions';
 import type { InterTrackMode } from '../../data/class12Data';
 
 interface InterDashboardProps {
@@ -22,6 +24,8 @@ interface InterDashboardProps {
   summary: DashboardSummary | null;
   onNavigate: (tabId: string, payload?: any) => void;
   onRefreshSummary?: () => void;
+  interests?: StudentInterestProfile | null;
+  onEditInterests?: () => void;
 }
 
 export const InterDashboard: React.FC<InterDashboardProps> = ({
@@ -29,6 +33,8 @@ export const InterDashboard: React.FC<InterDashboardProps> = ({
   summary,
   onNavigate,
   onRefreshSummary,
+  interests = null,
+  onEditInterests,
 }) => {
   const registeredMode: InterTrackMode = (() => {
     const t = `${profile.examTrack || ''} ${profile.boardOrStream || ''}`.toLowerCase();
@@ -145,6 +151,14 @@ export const InterDashboard: React.FC<InterDashboardProps> = ({
           );
         })}
       </div>
+
+      {/* 2.5 Personalized "For You" Section */}
+      <ForYouRecommendationsCard
+        profile={profile}
+        interests={interests}
+        onEditInterests={() => onEditInterests?.()}
+        onNavigate={(tabId) => onNavigate(tabId)}
+      />
 
       {/* 3. Balanced 2-Column Real Application Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">

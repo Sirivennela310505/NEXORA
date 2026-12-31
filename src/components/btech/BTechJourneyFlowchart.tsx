@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   Briefcase,
@@ -20,6 +20,7 @@ import { useIsLightTheme } from '../../utils/theme';
 interface BTechJourneyFlowchartProps {
   yearOrGrade?: string | null;
   domain?: string | null;
+  preferredNode?: JourneyNodeKey;
 }
 
 const DARK_COLORS: Record<string, { fill: string; stroke: string; text: string }> = {
@@ -43,11 +44,19 @@ const LIGHT_COLORS: Record<string, { fill: string; stroke: string; text: string 
 export const BTechJourneyFlowchart: React.FC<BTechJourneyFlowchartProps> = ({
   yearOrGrade,
   domain,
+  preferredNode,
 }) => {
   const isLight = useIsLightTheme();
   const journeyNodes = getDomainJourneyNodes(domain);
   const currentYearKey = detectYearKey(yearOrGrade);
-  const [selected, setSelected] = useState<JourneyNodeKey>(currentYearKey);
+  const [selected, setSelected] = useState<JourneyNodeKey>(preferredNode || currentYearKey);
+
+  useEffect(() => {
+    if (preferredNode) {
+      setSelected(preferredNode);
+    }
+  }, [preferredNode]);
+
   const info = journeyNodes[selected];
   const PALETTE = isLight ? LIGHT_COLORS : DARK_COLORS;
 

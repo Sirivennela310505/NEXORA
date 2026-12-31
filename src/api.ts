@@ -366,6 +366,31 @@ export async function chatAI(message: string): Promise<any> {
   return request<any>('/api/ai-navigator/chat', { method: 'POST', body: JSON.stringify({ message }) });
 }
 
+export interface BackendOnboarding {
+  id?: number;
+  user_id?: number;
+  goal: string;
+  education_stage?: string | null;
+  current_skill_level?: string | null;
+  known_technologies?: string | null;
+  experience_level?: string | null;
+  study_time_per_week?: number | null;
+  target_timeline_months?: number | null;
+  learning_style?: string | null;
+  other_answers?: string | null;
+}
+
+export async function getOnboardingPreferences(): Promise<BackendOnboarding> {
+  return request<BackendOnboarding>('/api/onboarding');
+}
+
+export async function saveOnboardingPreferences(data: BackendOnboarding): Promise<BackendOnboarding> {
+  return request<BackendOnboarding>('/api/onboarding', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
 // Resume PDF Extraction (in-memory secure backend parsing)
 export async function extractResumePdf(file: File): Promise<{
   filename: string;

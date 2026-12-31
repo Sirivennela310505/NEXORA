@@ -5,15 +5,21 @@ import { Class10Dashboard } from './Class10Dashboard';
 import { InterDashboard } from './InterDashboard';
 import { BTechDashboard } from './BTechDashboard';
 
+import type { StudentInterestProfile } from '../../data/interestQuestions';
+
 interface DashboardViewProps {
   profile: UserProfile;
   onNavigate: (tabId: string, payload?: any) => void;
   onUpdateProfile?: (updated: UserProfile) => void;
+  interests?: StudentInterestProfile | null;
+  onEditInterests?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   profile,
   onNavigate,
+  interests = null,
+  onEditInterests,
 }) => {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
 
@@ -45,6 +51,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         summary={summary}
         onNavigate={onNavigate}
         onRefreshSummary={loadSummary}
+        interests={interests}
+        onEditInterests={onEditInterests}
       />
     );
   }
@@ -56,6 +64,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         summary={summary}
         onNavigate={onNavigate}
         onRefreshSummary={loadSummary}
+        interests={interests}
+        onEditInterests={onEditInterests}
       />
     );
   }
@@ -66,6 +76,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       summary={summary}
       onNavigate={onNavigate}
       onRefreshSummary={loadSummary}
+      interests={interests}
+      onEditInterests={onEditInterests}
     />
   );
 };

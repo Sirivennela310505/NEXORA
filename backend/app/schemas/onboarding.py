@@ -1,16 +1,16 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional
 
 class OnboardingRequest(BaseModel):
     goal: str = Field(...)
-    education_stage: Optional[str]
-    current_skill_level: Optional[str]
-    known_technologies: Optional[str]
-    experience_level: Optional[str]
-    study_time_per_week: Optional[int]
-    target_timeline_months: Optional[int]
-    learning_style: Optional[str]
-    other_answers: Optional[str]
+    education_stage: Optional[str] = None
+    current_skill_level: Optional[str] = None
+    known_technologies: Optional[str] = None
+    experience_level: Optional[str] = None
+    study_time_per_week: Optional[int] = None
+    target_timeline_months: Optional[int] = None
+    learning_style: Optional[str] = None
+    other_answers: Optional[str] = None
 
 class OnboardingResponse(OnboardingRequest):
     id: int

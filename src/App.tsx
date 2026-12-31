@@ -28,10 +28,17 @@ import { Class10StateBoardsView } from './components/class10/Class10StateBoardsV
 import { Class10ResourcesView } from './components/class10/Class10ResourcesView';
 import { WhatNextGuideView } from './components/guidance/WhatNextGuideView';
 
-import { getMe, getToken, logoutUser, setToken, type BackendUser } from './api';
+import { getMe, getOnboardingPreferences, getToken, logoutUser, setToken, type BackendUser } from './api';
 import { buildUserProfileFromBackend } from './engine/profileFactory';
 import type { UserProfile } from './engine/types';
 import { getUserProfile, saveUserProfile } from './engine/storage';
+import { InterestSetupModal } from './components/onboarding/InterestSetupModal';
+import {
+  loadLocalInterests,
+  parseInterestsFromOnboarding,
+  saveLocalInterests,
+  type StudentInterestProfile,
+} from './data/interestQuestions';
 
 export function App() {
   const [currentUserProfile, setCurrentUserProfile] = useState<UserProfile | null>(null);
@@ -42,6 +49,8 @@ export function App() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => getSavedTheme());
+  const [studentInterests, setStudentInterests] = useState<StudentInterestProfile | null>(null);
+  const [showInterestModal, setShowInterestModal] = useState<boolean>(false);
 
   useEffect(() => {
     applyTheme(theme);
@@ -54,8 +63,33 @@ export function App() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  const loadInterestsForUser = async (profileId: string) => {
+    const local = loadLocalInterests(profileId);
+    if (local) {
+      setStudentInterests(local);
+    }
+    try {
+      const ob = await getOnboardingPreferences();
+      const parsed = parseInterestsFromOnboarding(ob?.other_answers);
+      if (parsed) {
+        saveLocalInterests(profileId, parsed);
+        setStudentInterests(parsed);
+        if (!parsed.completed && !parsed.skipped) {
+          setShowInterestModal(true);
+        }
+        return;
+      }
+    } catch {
+      // Fallback cleanly to local state
+    }
+    if (!local || (!local.completed && !local.skipped)) {
+      setShowInterestModal(true);
+    }
+  };
+
   const hydrateFromBackendUser = (user: BackendUser) => {
-    const existingLocal = getUserProfile(`usr_${user.id}`);
+    const profileId = `usr_${user.id}`;
+    const existingLocal = getUserProfile(profileId);
     const built = buildUserProfileFromBackend(user);
     if (existingLocal && existingLocal.studentClass === user.student_class && existingLocal.btechDomain === (user.btech_domain || undefined)) {
       const merged: UserProfile = {
@@ -76,6 +110,7 @@ export function App() {
       saveUserProfile(built);
       setCurrentUserProfile(built);
     }
+    loadInterestsForUser(profileId);
   };
 
   // Restore secure JWT session on refresh
@@ -108,6 +143,8 @@ export function App() {
   const handleSignOut = async () => {
     await logoutUser();
     setCurrentUserProfile(null);
+    setStudentInterests(null);
+    setShowInterestModal(false);
     setActiveTab('dashboard');
     setTabHistory(['dashboard']);
     triggerToast('You have been securely signed out.');
@@ -277,6 +314,8 @@ export function App() {
                   profile={currentUserProfile}
                   onNavigate={handleNavigateWithPayload}
                   onUpdateProfile={handleUpdateProfile}
+                  interests={studentInterests}
+                  onEditInterests={() => setShowInterestModal(true)}
                 />
               )}
 
@@ -409,6 +448,28 @@ export function App() {
               )}
             </div>
           </main>
+          {showInterestModal && currentUserProfile && (
+            <InterestSetupModal
+              profile={currentUserProfile}
+              initialInterests={studentInterests}
+              onComplete={(saved) => {
+                setStudentInterests(saved);
+                setShowInterestModal(false);
+                triggerToast('Personalized roadmap & "For You" recommendations updated!');
+              }}
+              onSkip={() => {
+                setStudentInterests((prev) => ({
+                  completed: false,
+                  skipped: true,
+                  goalOutcome: prev?.goalOutcome || '',
+                  subInterests: prev?.subInterests || [],
+                  focusOrWeakArea: prev?.focusOrWeakArea || '',
+                  dailyHours: prev?.dailyHours || '2 hrs',
+                }));
+                setShowInterestModal(false);
+              }}
+            />
+          )}
         </div>
       )}
     </div>
